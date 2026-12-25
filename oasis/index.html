@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>واحة وعّول</title>
+<meta name="claude:search" content="ركن قصص وألعاب للأطفال بالعربية داخل برنامج البطل الأسبوعي. يقرأ الطفل قصة مصورة مرحة ثم يجيب عن أسئلة فهم ليكسب النقاط، ويلعب مغامرة جري وقفز يحمل فيها وعل أمانة إلى صاحبتها. رسوم ملونة بطابع عُماني. أسماء أخرى: قصص أطفال تفاعلية، لعبة جري، قيم إسلامية.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{color-scheme:light;--teal:#0E7C7B;--deep:#0A5F5E;--soft:#D8EFEA;--orange:#F2803A;--navy:#1D2B4F;--sand:#FBF3E4;--berry:#B23A5B;--muted:#5A6178}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font:500 17px/1.6 Tajawal,Tahoma,sans-serif;background:var(--sand);color:var(--navy);overflow-x:clip}
+h1,h2,h3{font-family:'Baloo Bhaijaan 2',Tajawal,sans-serif;font-weight:800;line-height:1.2}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,.tap:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+svg{display:block}
+.view{display:none}.view.on{display:block}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+.hero{background:var(--teal);color:#fff;overflow:hidden}
+.hero .wrap{display:flex;align-items:flex-end;gap:4px;padding-top:26px}
+.hero h1{font-size:44px;line-height:1.05}.hero p{font-size:18px;margin:8px 0 22px}
+.hero svg{width:168px;height:176px;flex:none;margin-inline-end:-14px}
+.pts{display:inline-block;background:var(--orange);color:var(--navy);border-radius:14px;padding:4px 14px;font-weight:800;margin-bottom:20px}
+.sec{padding:24px 0 4px}.sec h2{font-size:26px}.sec>.wrap>p{color:var(--muted)}
+.card{display:block;width:100%;text-align:start;background:#fff;border-radius:24px;overflow:hidden;margin-top:14px;border-bottom:5px solid #EADFC8}
+.card:active{transform:translateY(2px)}
+.card svg,.card canvas{width:100%;height:200px;pointer-events:none}
+.card div{padding:12px 16px 14px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}
+.card h3{font-size:23px}.card span{color:var(--muted);font-size:16px}.card b{grid-row:1/3;grid-column:2;background:var(--soft);color:var(--deep);border-radius:14px;padding:8px 14px}
+.card b.done{background:#FFE4CC;color:#8A3E0E}
+details{background:#fff;border-radius:20px;padding:14px 16px;margin:24px 0 12px}summary{font-weight:800;cursor:pointer;min-height:32px}details li{margin:8px 18px 0 0}
+.note{color:var(--muted);font-size:15px;padding-bottom:30px}
+.btn{min-height:56px;border-radius:18px;padding:6px 22px;background:var(--orange);color:var(--navy);border-bottom:4px solid #C95F1C;font:800 20px 'Baloo Bhaijaan 2',Tajawal,sans-serif}
+.btn.alt{background:var(--soft);color:var(--deep);border-color:#A9D3CC}
+.full{position:fixed;inset:0;background:var(--sand);flex-direction:column}.full.on{display:flex}
+.top{display:flex;align-items:center;gap:10px;padding:8px 12px;flex:none}
+.x{width:46px;height:46px;border-radius:15px;background:#fff;display:grid;place-items:center;flex:none}
+.x svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
+.dots{flex:1;display:flex;gap:5px}.dots i{flex:1;height:8px;border-radius:4px;background:#EADFC8}.dots i.on{background:var(--teal)}
+#scene{flex:none;width:100%;aspect-ratio:4/3;max-height:44vh;position:relative;overflow:hidden}#scene svg{width:100%;height:100%}
+.tap{cursor:pointer;transform-box:fill-box;transform-origin:50% 100%;animation:hint 2.8s ease-in-out infinite;outline:0}
+.tap.jolt{animation:jolt .5s}
+@keyframes hint{0%,72%,100%{transform:none}80%{transform:rotate(-3deg)}90%{transform:rotate(3deg)}}
+@keyframes jolt{20%{transform:rotate(-10deg) scale(1.06)}50%{transform:rotate(10deg) scale(1.1)}80%{transform:rotate(-5deg)}}
+.say{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#fff;border-radius:18px;padding:4px 20px;font:800 24px 'Baloo Bhaijaan 2',Tajawal;box-shadow:0 3px 0 rgba(29,43,79,.18);white-space:nowrap}
+#text{flex:1;overflow-y:auto;padding:16px 20px;font-size:21px;line-height:1.75;width:100%;max-width:600px;margin:0 auto}
+#text p{margin-bottom:8px}#text small{color:var(--muted);font-size:15px}
+.foot{flex:none;display:flex;gap:10px;padding:10px 16px 14px;width:100%;max-width:600px;margin:0 auto}.foot .btn{flex:1}.foot .btn.alt{flex:none}
+#quiz{flex:1;overflow-y:auto;padding:12px 18px 24px;width:100%;max-width:600px;margin:0 auto}
+#quiz h2{font-size:26px;margin:8px 0 16px}
+.ans{display:block;width:100%;min-height:62px;background:#fff;border:2px solid #EADFC8;border-radius:18px;padding:10px 16px;margin-bottom:12px;text-align:start;font-size:19px;font-weight:700}
+.ans.no{background:#F8D9DF;border-color:#E4A9B7;color:#8E2543}.ans.yes{background:var(--soft);border-color:var(--teal);color:var(--deep)}
+.hintbox{background:#FFE4CC;border-radius:18px;padding:14px 16px;margin-top:4px}.hintbox .btn{margin-top:10px;width:100%}
+.end{text-align:center;background:var(--teal);color:#fff;flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 22px}
+.end h2{font-size:38px}.end p{font-size:19px;max-width:420px}.end svg{width:190px;height:200px;flex:none}.end .dinner{background:#fff;color:var(--navy);border-radius:20px;padding:14px 18px}.end .dinner b{display:block;color:var(--deep)}
+#game{background:#BFE6E3}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#game .top{position:relative;z-index:2}
+.hud{flex:1;display:flex;gap:8px;justify-content:flex-end;font-weight:800}.hud span{background:#fff;border-radius:14px;padding:8px 12px;min-height:46px}
+#dlg{position:absolute;inset:0;z-index:3;display:none;align-items:flex-end;justify-content:center;background:rgba(29,43,79,.45);padding:16px}
+#dlg.on{display:flex}#dlg>div{background:var(--sand);border-radius:26px;padding:20px;width:100%;max-width:460px;display:grid;gap:12px;max-height:100%;overflow-y:auto}
+#dlg h2{font-size:27px}#dlg p{font-size:19px;white-space:pre-line}#dlg small{color:var(--muted);font-size:15px}#dlg .btn{width:100%}
+@media(prefers-reduced-motion:reduce){.tap,.tap.jolt{animation:none}}
+@media(max-height:620px){#scene{max-height:36vh}#text{font-size:19px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ibex" viewBox="0 0 120 126"><path d="M22 126c2-22 18-32 38-32s36 10 38 32z" fill="#C98B52"></path><path d="M60 94c20 0 36 10 38 32H76c0-14-6-26-16-32z" fill="#AD7040"></path>
+<g fill="none" stroke-linecap="round"><path d="M50 42C48 14 24 4 10 30M70 42C72 14 96 4 110 30" stroke="#5B3D2E" stroke-width="10"></path><path d="M50 40C48 14 24 4 11 28M70 40C72 14 96 4 109 28" stroke="#9A6E50" stroke-width="7" stroke-dasharray="2 6" stroke-linecap="butt"></path></g>
+<path d="M42 54C30 46 20 50 16 58c8 8 20 8 28 4zM78 54c12-8 22-4 26 4-8 8-20 8-28 4z" fill="#AD7040"></path>
+<path d="M52 90c0 10 4 16 8 20 4-4 8-10 8-20z" fill="#5B3D2E"></path>
+<path d="M60 35c19 0 25 13 21 29-4 17-10 32-21 32S43 81 39 64c-4-16 2-29 21-29z" fill="#D99C62"></path><path d="M60 35c19 0 25 13 21 29-4 17-10 32-21 32 8-14 12-40 0-61z" fill="#C98B52"></path>
+<path d="M60 35c5 6 6 20 0 32-6-12-5-26 0-32z" fill="#FBE6C8"></path><ellipse cx="60" cy="82" rx="14" ry="12.500" fill="#FBE6C8"></ellipse>
+<circle cx="49" cy="60" r="6" fill="#1D2B4F"></circle><circle cx="71" cy="60" r="6" fill="#1D2B4F"></circle><circle cx="51" cy="58" r="2" fill="#fff"></circle><circle cx="73" cy="58" r="2" fill="#fff"></circle>
+<path d="M54 75h12l-6 6z" fill="#5B3D2E"></path><path d="M52 84c4 5 12 5 16 0" fill="none" stroke="#5B3D2E" stroke-width="2.500" stroke-linecap="round"></path>
+<path d="M30 108c18 9 42 9 60 0l4 9c-22 9-46 9-68 0z" fill="#F2803A"></path><path d="M76 113l15 13H77z" fill="#D9651F"></path></symbol></svg>
+<main class="view on" id="hub">
+  <div class="hero"><div class="wrap"><div><h1>واحة وعّول</h1><p>قصص تضحكك، ومغامرات تختار طريقها بنفسك.</p><div class="pts" id="pts"></div></div><svg aria-hidden="true"><use href="#ibex"></use></svg></div></div>
+  <section class="sec"><div class="wrap"><h2>مغامرات وعّول</h2><button class="card" id="playGame"><canvas id="cover" width="800" height="400" aria-hidden="true"></canvas><div><h3>صندوق خالة سلمى</h3><span>اجرِ، واقفز، واختر طريقك</span><b id="gDone">العب</b></div></button></div></section>
+  <section class="sec"><div class="wrap"><h2>حكايات القافلة</h2><div id="books"></div></div></section>
+  <div class="wrap"><details><summary>لولي الأمر: ماذا يتعلم طفلك هنا؟</summary><ul id="goals"></ul></details><p class="note">نسخة عينة للمراجعة. النقاط تُحفظ على هذا الجهاز ولا تُضاف إلى حساب الطفل.</p></div>
+</main>
+<div class="view full" id="reader">
+  <div class="top"><button class="x" data-home aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="dots" id="dots"></div><button class="x" id="speak" aria-label="اقرأ لي" hidden><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button></div>
+  <div id="stage" style="display:contents"></div>
+</div>
+<div class="view full" id="game">
+  <canvas id="cv" role="img" aria-label="لعبة وعّول: المس الشاشة أو اضغط المسافة للقفز"></canvas>
+  <div class="top"><button class="x" data-home aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="hud"><span id="hDates"></span><span id="hRope"></span></div></div>
+  <div id="dlg" role="dialog" aria-modal="true"><div id="dlgIn"></div></div>
+</div>
+<script src="art.js"></script><script src="stories.js"></script><script src="app.js"></script><script src="game.js"></script>
+</body>
+</html>
