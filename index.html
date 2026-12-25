@@ -2,9 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0E7C7B">
 <title>البطل الأسبوعي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="البطل الأسبوعي">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap">
@@ -49,7 +54,7 @@ h1,h2,.head{font-family:var(--head);font-weight:800;line-height:1.2;}
 
 /* الهيكل العام */
 .app{max-width:480px;margin:0 auto;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));}
-.top{display:flex;align-items:center;gap:10px;padding:16px;}
+.top{display:flex;align-items:center;gap:10px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px;}
 .top .ibex{width:50px;height:53px;flex:none;}
 .top h1{font-size:23px;}
 .top p{font-size:14px;color:var(--muted);line-height:1.35;}
@@ -74,11 +79,12 @@ h1,h2,.head{font-family:var(--head);font-weight:800;line-height:1.2;}
 
 /* خريطة القافلة */
 .scene{position:relative;overflow:hidden;}
+#chartWrap .say{top:14px;}
 #chartWrap{border-radius:28px;overflow:hidden;}
 .scene>svg{display:block;width:100%;height:auto;}
 .scene text{font-family:var(--body);}
 .cam{transition:transform 1.2s ease-in-out;}
-.say{position:absolute;top:14px;inset-inline:14px;display:flex;align-items:center;gap:8px;}
+.say{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));inset-inline:14px;display:flex;align-items:center;gap:8px;}
 .say svg{width:62px;height:66px;flex:none;}
 .say p{flex:1;background:var(--white);border-radius:18px;padding:9px 14px;font-weight:700;line-height:1.35;}
 .goalbar{background:var(--navy);color:var(--white);padding:14px 16px 16px;}
@@ -173,7 +179,7 @@ details.panel>.form{padding-top:10px;}
 #loginScreen{display:flex;z-index:900;}
 #childPickerScreen{z-index:850;}
 #childSetupOverlay{z-index:800;}
-.hero{width:100%;max-width:480px;margin:0 auto;padding:30px 20px 0;text-align:center;}
+.hero{width:100%;max-width:480px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top,0px)) 20px 0;text-align:center;}
 .hero h1{font-size:42px;}
 .hero p{font-size:17px;}
 .hero svg{width:190px;height:199px;display:block;margin:12px auto 0;}
@@ -201,6 +207,38 @@ details.panel>.form{padding-top:10px;}
 .level div:first-child{display:flex;justify-content:space-between;gap:8px;}
 .level .bar{height:12px;border-radius:6px;}
 .level .bar i{background:var(--orange);border-radius:6px;}
+
+.nav-btn{position:relative;}
+.nav-btn b{position:absolute;top:3px;inset-inline-start:calc(50% + 8px);min-width:20px;height:20px;border-radius:10px;padding:0 5px;background:var(--berry);color:#fff;font-size:13px;line-height:20px;}
+.did{min-height:46px;padding:4px 14px;border-radius:16px;background:var(--orange);color:var(--navy);border-bottom:4px solid var(--orange-deep);font-family:var(--head);font-size:17px;font-weight:800;flex:none;}
+.did:disabled{opacity:.6;}
+.st.wait{color:var(--orange-ink);min-height:44px;}
+#childViewOverlay>div{width:100%;}
+#childViewOverlay .sheet{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));}
+.store-top{background:var(--teal);color:var(--white);}
+.store-top{display:flex;justify-content:center;gap:10px;padding:calc(24px + env(safe-area-inset-top,0px)) 20px 26px;}
+.store-top h1{font-size:30px;}
+.store-top .num{font-size:46px;}
+.store-top svg{width:130px;height:136px;flex:none;margin-bottom:-26px;}
+.prizes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.prizes .empty{grid-column:1/-1;}
+.prize{background:var(--white);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;}
+.prize .pic{height:84px;display:grid;place-items:center;background:var(--orange-soft);color:var(--orange-ink);}
+.prize .pic .i{width:46px;height:46px;}.prize .pic .emo{font-size:42px;}
+.prize.c1 .pic{background:var(--berry-soft);color:var(--berry-ink);}
+.prize.c2 .pic{background:var(--teal-soft);color:var(--teal-ink);}
+.prize.c3 .pic{background:var(--blue-soft);color:var(--navy);}
+.prize .in{flex:1;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;}
+.prize .nm{flex:1;font-size:16px;}
+.prize .note{min-height:46px;display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--muted);}
+.appr-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.mini{min-height:44px;padding:0 14px;border-radius:14px;background:var(--teal-soft);color:var(--teal-ink);font-weight:700;font-size:15px;}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:8px;}
+.toast{position:fixed;z-index:1200;bottom:calc(96px + env(safe-area-inset-bottom,0px));inset-inline:16px;max-width:448px;margin:0 auto;background:var(--navy);color:var(--white);border-radius:16px;padding:12px 16px;font-weight:700;text-align:center;display:none;}
+.toast.show{display:block;}
+#pinInput{text-align:center;font-size:28px;letter-spacing:12px;}
+#pinInput::placeholder{font-size:16px;letter-spacing:0;}
+#pinModal{z-index:950;}
 
 /* النوافذ */
 .celebrate,.modal{position:fixed;inset:0;display:none;background:rgba(29,43,79,.72);padding:16px;}
@@ -296,6 +334,7 @@ window.addEventListener('unhandledrejection',function(e){
         <input class="fi" id="regFamilyName" aria-label="اسم العائلة" placeholder="اسم العائلة، مثل: آل العامري">
         <input class="fi" id="regPassword" type="password" aria-label="كلمة المرور" placeholder="كلمة المرور">
         <input class="fi" id="regPasswordConfirm" type="password" aria-label="تأكيد كلمة المرور" placeholder="تأكيد كلمة المرور">
+        <input class="fi" id="regPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="رمز الوالد، 4 أرقام لا يعرفها الأطفال" placeholder="رمز الوالد، 4 أرقام لا يعرفها الأطفال">
         <div class="err" id="regErr" role="alert"></div>
         <button class="btn btn-main" onclick="registerFamily()">إنشاء العائلة</button>
       </div>
@@ -308,6 +347,7 @@ window.addEventListener('unhandledrejection',function(e){
           <button class="role sel" id="roleAdult" onclick="selectRole('adult')"><svg class="i" aria-hidden="true"><use href="#i-users"></use></svg>راشد</button>
           <button class="role" id="roleChild" onclick="selectRole('child')"><svg class="i" aria-hidden="true"><use href="#i-smile"></use></svg>طفل</button>
         </div>
+        <input class="fi" id="loginPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="رمز الوالد" placeholder="رمز الوالد">
         <div class="err" id="loginErr" role="alert"></div>
         <button class="btn btn-main" onclick="loginFamily()">دخول</button>
       </div>
@@ -318,7 +358,7 @@ window.addEventListener('unhandledrejection',function(e){
 <!-- CHILD PICKER -->
 <div class="full" id="childPickerScreen">
   <div class="hero small"><h1>من أنت؟</h1><p>اختر اسمك لترى مهامك</p><svg aria-hidden="true"><use href="#ibex"></use></svg></div>
-  <div class="sheet"><div class="cp-grid" id="cpGrid"></div></div>
+  <div class="sheet"><div class="cp-grid" id="cpGrid"></div><div class="form" style="margin-top:16px"><button class="btn btn-soft" onclick="openPin()">أنا الوالد</button><button class="btn btn-line" onclick="confirmLogout()">تسجيل الخروج</button></div></div>
 </div>
 
 <!-- WEEKLY WINNER -->
@@ -371,7 +411,7 @@ window.addEventListener('unhandledrejection',function(e){
 <div class="modal" id="goalModal">
   <div class="form">
     <h2 id="goalModalChildName"></h2>
-    <input class="fi" id="goalInput" aria-label="هدف الأسبوع" placeholder="اكتب هدف هذا الأسبوع">
+    <input class="fi" id="goalInput" maxlength="120" aria-label="هدف الأسبوع" placeholder="اكتب هدف هذا الأسبوع">
     <button class="btn btn-main" onclick="saveGoal()">حفظ الهدف</button>
     <button class="btn btn-line" onclick="document.getElementById('goalModal').classList.remove('show')">إلغاء</button>
   </div>
@@ -379,26 +419,48 @@ window.addEventListener('unhandledrejection',function(e){
 
 <!-- CHILD VIEW SCREEN -->
 <div class="full" id="childViewOverlay">
-  <div class="scene" id="cvScene"></div>
-  <div class="sheet">
-    <div class="cv-top">
-      <div class="av" id="cvAvatar"></div>
-      <div class="grow"><h1 id="cvName"></h1><div class="sub" id="cvDone"></div></div>
-      <div class="cv-pts" id="cvPts"></div>
+  <div id="cvMap">
+    <div class="scene" id="cvScene"></div>
+    <div class="sheet">
+      <div class="cv-top">
+        <div class="av" id="cvAvatar"></div>
+        <div class="grow"><h1 id="cvName"></h1><div class="sub" id="cvDone"></div></div>
+        <div class="cv-pts" id="cvPts"></div>
+      </div>
+      <div class="level" id="cvLevel"></div>
+      <div id="cvGoalBox"></div>
+      <div class="stack" id="cvBody"></div>
     </div>
-    <div class="level" id="cvLevel"></div>
-    <div id="cvGoalBox"></div>
-    <div class="stack" id="cvBody"></div>
-    <button class="btn btn-line" id="cvClose" onclick="closeChildView()"></button>
   </div>
+  <div id="cvStore" style="display:none">
+    <div class="store-top"><div><h1>سوق المكافآت</h1><p>رصيدك</p><p id="storeBalance"></p></div><svg aria-hidden="true"><use href="#ibex"></use></svg></div>
+    <div class="sheet"><div class="prizes" id="storeGrid"></div><div class="stack" id="storeLog"></div></div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" id="cvTabMap" onclick="showChildTab('map')"><svg class="i" aria-hidden="true"><use href="#i-map"></use></svg><span>رحلتي</span></button>
+    <button class="nav-btn" id="cvTabStore" onclick="showChildTab('store')"><svg class="i" aria-hidden="true"><use href="#i-gift"></use></svg><span>المكافآت</span></button>
+    <button class="nav-btn" onclick="openPin()"><svg class="i" aria-hidden="true"><use href="#i-lock"></use></svg><span>الوالد</span></button>
+  </nav>
 </div>
+
+<!-- PARENT PIN -->
+<div class="modal" id="pinModal">
+  <form class="form" onsubmit="event.preventDefault();submitPin()">
+    <h2>رمز الوالد</h2>
+    <input class="fi" id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="4 أرقام" placeholder="4 أرقام">
+    <div class="err" id="pinErr" role="alert"></div>
+    <button class="btn btn-main">دخول</button>
+    <button type="button" class="btn btn-line" onclick="document.getElementById('pinModal').classList.remove('show')">رجوع</button>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
 
 <!-- CHILD SETUP OVERLAY -->
 <div class="full" id="childSetupOverlay" style="display:none">
   <div class="hero small"><h1>أهلًا بعائلتكم!</h1><p>أضف أول مسافر إلى القافلة</p><svg aria-hidden="true"><use href="#ibex"></use></svg></div>
   <div class="sheet"><div class="form">
     <input type="file" id="photoUploadSetup" accept="image/*" style="display:none" onchange="handlePhotoUploadSetup(event)">
-    <input class="fi" id="childNameSetup" aria-label="اسم الطفل" placeholder="اسم الطفل">
+    <input class="fi" id="childNameSetup" maxlength="40" aria-label="اسم الطفل" placeholder="اسم الطفل">
     <input class="fi" id="childAgeSetup" aria-label="العمر" placeholder="العمر (اختياري)" type="number" min="2" max="18">
     <div class="av-grid" id="avatarGridSetup"></div>
     <div id="uploadPreviewSetup" class="preview" style="display:none"><img id="uploadedImgSetup" alt="الصورة المختارة">تم رفع الصورة</div>
@@ -417,7 +479,7 @@ window.addEventListener('unhandledrejection',function(e){
   </header>
 
   <nav class="nav">
-    <button class="nav-btn active" onclick="showPage('leaderboard',this)"><svg class="i" aria-hidden="true"><use href="#i-map"></use></svg><span>الرحلة</span></button>
+    <button class="nav-btn active" onclick="showPage('leaderboard',this)"><svg class="i" aria-hidden="true"><use href="#i-map"></use></svg><span>الرحلة</span><b id="navBadge" style="display:none"></b></button>
     <button class="nav-btn" onclick="showPage('tasks',this)"><svg class="i" aria-hidden="true"><use href="#i-check"></use></svg><span>المهام</span></button>
     <button class="nav-btn" onclick="showPage('team',this)"><svg class="i" aria-hidden="true"><use href="#i-users"></use></svg><span>الفريق</span></button>
     <button class="nav-btn" onclick="showPage('children',this)"><svg class="i" aria-hidden="true"><use href="#i-smile"></use></svg><span>الأطفال</span></button>
@@ -425,6 +487,7 @@ window.addEventListener('unhandledrejection',function(e){
   </nav>
 
   <div class="page active" id="page-leaderboard">
+    <div class="stack" id="approvals"></div>
     <div id="chartWrap"><div class="scene" id="homeScene"></div><div class="goalbar" id="goalBar"></div></div>
     <h2 class="sec">أبطال هذا الأسبوع</h2>
     <div class="stack" id="rankList"></div>
@@ -441,30 +504,30 @@ window.addEventListener('unhandledrejection',function(e){
     <div id="penaltySection" class="stack"><h2 class="sec">سلوكيات تحتاج تحسينًا</h2><div id="penaltyList" class="stack"></div></div>
     <div id="bonusSection" class="stack" style="display:none">
       <details class="panel"><summary><span class="ib t"><svg class="i" aria-hidden="true"><use href="#i-gift"></use></svg></span>منح نقاط إضافية<span class="plus"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary><div class="form">
-        <input class="fi" id="bonusTaskName" aria-label="اسم الإنجاز" placeholder="الإنجاز، مثل: ساعد في الطبخ">
+        <input class="fi" id="bonusTaskName" maxlength="120" aria-label="اسم الإنجاز" placeholder="الإنجاز، مثل: ساعد في الطبخ">
         <div class="counter"><span class="grow">النقاط</span><button class="round" onclick="changeBonusPts(-1)" aria-label="إنقاص"><svg class="i" aria-hidden="true"><use href="#i-minus"></use></svg></button><span class="num" id="bonusPtsDisplay">5</span><button class="round" onclick="changeBonusPts(1)" aria-label="زيادة"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg></button></div>
         <button class="btn" onclick="grantBonusPoints()">منح النقاط</button>
       </div></details>
       <details class="panel"><summary><span class="ib b"><svg class="i" aria-hidden="true"><use href="#i-minus"></use></svg></span>خصم نقاط<span class="plus"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary><div class="form">
-        <input class="fi" id="deductReasonName" aria-label="سبب الخصم" placeholder="السبب، مثل: تجاوز وقت الشاشة">
+        <input class="fi" id="deductReasonName" maxlength="120" aria-label="سبب الخصم" placeholder="السبب، مثل: تجاوز وقت الشاشة">
         <div class="counter"><span class="grow">النقاط</span><button class="round" onclick="changeDeductPts(-1)" aria-label="إنقاص"><svg class="i" aria-hidden="true"><use href="#i-minus"></use></svg></button><span class="num" id="deductPtsDisplay">5</span><button class="round" onclick="changeDeductPts(1)" aria-label="زيادة"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg></button></div>
         <button class="btn btn-red" onclick="deductPoints()">خصم النقاط</button>
       </div></details>
     </div>
     <details class="panel"><summary><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-pencil"></use></svg></span>إضافة مهمة<span class="plus"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary><div class="form">
-      <input class="fi" id="newTaskName" aria-label="اسم المهمة" placeholder="اسم المهمة">
+      <input class="fi" id="newTaskName" maxlength="80" aria-label="اسم المهمة" placeholder="اسم المهمة">
       <div class="picker" id="emojiPicker"></div>
       <div class="row2"><select class="fi" id="newTaskPts" aria-label="النقاط"><option value="1">1 نقطة</option><option value="2">2 نقطة</option><option value="3">3 نقاط</option><option value="4">4 نقاط</option><option value="5">5 نقاط</option><option value="6">6 نقاط</option><option value="7">7 نقاط</option><option value="8">8 نقاط</option><option value="9">9 نقاط</option><option value="10" selected>10 نقاط</option><option value="11">11 نقطة</option><option value="12">12 نقطة</option><option value="13">13 نقطة</option><option value="14">14 نقطة</option><option value="15">15 نقطة</option><option value="16">16 نقطة</option><option value="17">17 نقطة</option><option value="18">18 نقطة</option><option value="19">19 نقطة</option><option value="20">20 نقطة</option><option value="21">21 نقطة</option><option value="22">22 نقطة</option><option value="23">23 نقطة</option><option value="24">24 نقطة</option><option value="25">25 نقطة</option><option value="26">26 نقطة</option><option value="27">27 نقطة</option><option value="28">28 نقطة</option><option value="29">29 نقطة</option><option value="30">30 نقطة</option></select><select class="fi" id="newTaskDay" aria-label="اليوم"><option value="all">كل يوم</option><option value="0">الأحد</option><option value="1">الإثنين</option><option value="2">الثلاثاء</option><option value="3">الأربعاء</option><option value="4">الخميس</option><option value="5">الجمعة</option><option value="6">السبت</option></select></div>
       <button class="btn" onclick="addCustomTask()">إضافة المهمة</button>
     </div></details>
-    <button class="btn btn-soft" onclick="openChildView(selectedChild)"><svg class="i" aria-hidden="true"><use href="#i-map"></use></svg>عرض شاشة الطفل</button>
+    <button class="btn btn-soft" onclick="enterChild(selectedChild)"><svg class="i" aria-hidden="true"><use href="#i-map"></use></svg>تسليم الجوال للطفل</button>
   </div>
 
   <div class="page" id="page-team">
     <h2 class="sec">مهام الفريق اليوم</h2>
     <div id="teamTasksList" class="stack"></div>
     <details class="panel"><summary><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-users"></use></svg></span>إضافة مهمة جماعية<span class="plus"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary><div class="form">
-      <input class="fi" id="teamTaskName" aria-label="اسم المهمة الجماعية" placeholder="اسم المهمة الجماعية">
+      <input class="fi" id="teamTaskName" maxlength="80" aria-label="اسم المهمة الجماعية" placeholder="اسم المهمة الجماعية">
       <div class="picker" id="teamEmojiPicker"></div>
       <div class="row2"><select class="fi" id="teamTaskPts" aria-label="النقاط لكل طفل"><option value="1">1 نقطة لكل طفل</option><option value="2">2 نقطة لكل طفل</option><option value="3">3 نقاط لكل طفل</option><option value="4">4 نقاط لكل طفل</option><option value="5">5 نقاط لكل طفل</option><option value="6">6 نقاط لكل طفل</option><option value="7">7 نقاط لكل طفل</option><option value="8">8 نقاط لكل طفل</option><option value="9">9 نقاط لكل طفل</option><option value="10">10 نقاط لكل طفل</option><option value="11">11 نقطة لكل طفل</option><option value="12">12 نقطة لكل طفل</option><option value="13">13 نقطة لكل طفل</option><option value="14">14 نقطة لكل طفل</option><option value="15" selected>15 نقطة لكل طفل</option><option value="16">16 نقطة لكل طفل</option><option value="17">17 نقطة لكل طفل</option><option value="18">18 نقطة لكل طفل</option><option value="19">19 نقطة لكل طفل</option><option value="20">20 نقطة لكل طفل</option><option value="21">21 نقطة لكل طفل</option><option value="22">22 نقطة لكل طفل</option><option value="23">23 نقطة لكل طفل</option><option value="24">24 نقطة لكل طفل</option><option value="25">25 نقطة لكل طفل</option><option value="26">26 نقطة لكل طفل</option><option value="27">27 نقطة لكل طفل</option><option value="28">28 نقطة لكل طفل</option><option value="29">29 نقطة لكل طفل</option><option value="30">30 نقطة لكل طفل</option></select><select class="fi" id="teamTaskDay" aria-label="اليوم"><option value="all">كل يوم</option><option value="0">الأحد</option><option value="1">الإثنين</option><option value="2">الثلاثاء</option><option value="3">الأربعاء</option><option value="4">الخميس</option><option value="5">الجمعة</option><option value="6">السبت</option></select></div>
       <button class="btn" onclick="addTeamTask()">إضافة للفريق</button>
@@ -476,7 +539,7 @@ window.addEventListener('unhandledrejection',function(e){
     <div class="stack" id="childrenList"></div>
     <details class="panel"><summary><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-smile"></use></svg></span>إضافة طفل<span class="plus"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary><div class="form">
       <input type="file" id="photoUpload" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
-      <input class="fi" id="childName" aria-label="اسم الطفل" placeholder="اسم الطفل">
+      <input class="fi" id="childName" maxlength="40" aria-label="اسم الطفل" placeholder="اسم الطفل">
       <input class="fi" id="childAge" aria-label="العمر" placeholder="العمر (اختياري)" type="number" min="2" max="18">
       <div class="av-grid" id="avatarGrid"></div>
       <div id="uploadPreview" class="preview" style="display:none"><img id="uploadedImg" alt="الصورة المختارة">تم رفع الصورة</div>
@@ -489,21 +552,40 @@ window.addEventListener('unhandledrejection',function(e){
     <h2 class="sec">المهام الثابتة</h2>
     <div id="defaultTasksList" class="stack"></div>
     <details class="panel"><summary><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-pencil"></use></svg></span>إضافة مهمة ثابتة<span class="plus"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary><div class="form">
-      <input class="fi" id="defTaskName" aria-label="اسم المهمة" placeholder="اسم المهمة">
+      <input class="fi" id="defTaskName" maxlength="80" aria-label="اسم المهمة" placeholder="اسم المهمة">
       <div class="picker" id="defEmojiPicker"></div>
-      <div class="row2"><input class="fi" id="defTaskTime" aria-label="الوقت" placeholder="الوقت (اختياري)"><select class="fi" id="defTaskPts" aria-label="النقاط"><option value="1">1 نقطة</option><option value="2">2 نقطة</option><option value="3">3 نقاط</option><option value="4">4 نقاط</option><option value="5">5 نقاط</option><option value="6">6 نقاط</option><option value="7">7 نقاط</option><option value="8">8 نقاط</option><option value="9">9 نقاط</option><option value="10" selected>10 نقاط</option><option value="11">11 نقطة</option><option value="12">12 نقطة</option><option value="13">13 نقطة</option><option value="14">14 نقطة</option><option value="15">15 نقطة</option><option value="16">16 نقطة</option><option value="17">17 نقطة</option><option value="18">18 نقطة</option><option value="19">19 نقطة</option><option value="20">20 نقطة</option><option value="21">21 نقطة</option><option value="22">22 نقطة</option><option value="23">23 نقطة</option><option value="24">24 نقطة</option><option value="25">25 نقطة</option><option value="26">26 نقطة</option><option value="27">27 نقطة</option><option value="28">28 نقطة</option><option value="29">29 نقطة</option><option value="30">30 نقطة</option></select></div>
+      <div class="row2"><input class="fi" id="defTaskTime" maxlength="40" aria-label="الوقت" placeholder="الوقت (اختياري)"><select class="fi" id="defTaskPts" aria-label="النقاط"><option value="1">1 نقطة</option><option value="2">2 نقطة</option><option value="3">3 نقاط</option><option value="4">4 نقاط</option><option value="5">5 نقاط</option><option value="6">6 نقاط</option><option value="7">7 نقاط</option><option value="8">8 نقاط</option><option value="9">9 نقاط</option><option value="10" selected>10 نقاط</option><option value="11">11 نقطة</option><option value="12">12 نقطة</option><option value="13">13 نقطة</option><option value="14">14 نقطة</option><option value="15">15 نقطة</option><option value="16">16 نقطة</option><option value="17">17 نقطة</option><option value="18">18 نقطة</option><option value="19">19 نقطة</option><option value="20">20 نقطة</option><option value="21">21 نقطة</option><option value="22">22 نقطة</option><option value="23">23 نقطة</option><option value="24">24 نقطة</option><option value="25">25 نقطة</option><option value="26">26 نقطة</option><option value="27">27 نقطة</option><option value="28">28 نقطة</option><option value="29">29 نقطة</option><option value="30">30 نقطة</option></select></div>
       <button class="btn" onclick="addDefaultTask()">إضافة المهمة</button>
     </div></details>
     <h2 class="sec">سلوكيات تحتاج تحسينًا</h2>
     <div id="defaultPenaltiesList" class="stack"></div>
     <details class="panel"><summary><span class="ib b"><svg class="i" aria-hidden="true"><use href="#i-minus"></use></svg></span>إضافة سلوك<span class="plus"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary><div class="form">
-      <input class="fi" id="penName" aria-label="اسم السلوك" placeholder="اسم السلوك">
+      <input class="fi" id="penName" maxlength="80" aria-label="اسم السلوك" placeholder="اسم السلوك">
       <div class="picker" id="penEmojiPicker"></div>
       <select class="fi" id="penPts" aria-label="النقاط المخصومة"><option value="1">1 نقطة</option><option value="2">2 نقطة</option><option value="3">3 نقاط</option><option value="4">4 نقاط</option><option value="5">5 نقاط</option><option value="6">6 نقاط</option><option value="7">7 نقاط</option><option value="8">8 نقاط</option><option value="9">9 نقاط</option><option value="10" selected>10 نقاط</option><option value="11">11 نقطة</option><option value="12">12 نقطة</option><option value="13">13 نقطة</option><option value="14">14 نقطة</option><option value="15">15 نقطة</option><option value="16">16 نقطة</option><option value="17">17 نقطة</option><option value="18">18 نقطة</option><option value="19">19 نقطة</option><option value="20">20 نقطة</option><option value="21">21 نقطة</option><option value="22">22 نقطة</option><option value="23">23 نقطة</option><option value="24">24 نقطة</option><option value="25">25 نقطة</option><option value="26">26 نقطة</option><option value="27">27 نقطة</option><option value="28">28 نقطة</option><option value="29">29 نقطة</option><option value="30">30 نقطة</option></select>
       <button class="btn btn-red" onclick="addDefaultPenalty()">إضافة السلوك</button>
     </div></details>
+    <h2 class="sec">سوق المكافآت</h2>
+    <div id="rewardsList" class="stack"></div>
+    <details class="panel"><summary><span class="ib t"><svg class="i" aria-hidden="true"><use href="#i-gift"></use></svg></span>إضافة مكافأة<span class="plus"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary><div class="form">
+      <input class="fi" id="rewardName" aria-label="اسم المكافأة" placeholder="المكافأة، مثل: رحلة إلى الشاطئ" maxlength="80">
+      <div class="picker" id="rewardEmojiPicker"></div>
+      <input class="fi" id="rewardPts" type="number" inputmode="numeric" min="1" max="1000" value="100" aria-label="السعر بالنقاط">
+      <button class="btn" onclick="addReward()">إضافة المكافأة</button>
+    </div></details>
     <h2 class="sec">الأسبوع</h2>
     <button class="btn btn-main" onclick="resetWeek()">إعلان البطل وبدء أسبوع جديد</button>
+    <h2 class="sec">الحساب</h2>
+    <button class="btn btn-soft" onclick="installApp()"><svg class="i" aria-hidden="true"><use href="#i-phone"></use></svg>تثبيت التطبيق على الجوال</button>
+    <details class="panel"><summary><span class="ib t"><svg class="i" aria-hidden="true"><use href="#i-lock"></use></svg></span>تغيير رمز الوالد<span class="plus"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary><div class="form">
+      <input class="fi" id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="الرمز الجديد، 4 أرقام" placeholder="الرمز الجديد، 4 أرقام">
+      <button class="btn" onclick="changePin()">حفظ الرمز</button>
+    </div></details>
+    <details class="panel"><summary><span class="ib b"><svg class="i" aria-hidden="true"><use href="#i-trash"></use></svg></span>حذف العائلة<span class="plus"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary><div class="form">
+      <p>تُحذف بيانات العائلة والأطفال نهائيًا. اكتب اسم العائلة للتأكيد.</p>
+      <input class="fi" id="delFamilyName" aria-label="اسم العائلة" placeholder="اسم العائلة">
+      <button class="btn btn-red" onclick="deleteFamily()">حذف نهائي</button>
+    </div></details>
     <button class="btn btn-line red" onclick="confirmLogout()">تسجيل الخروج</button>
   </div>
 </div>
@@ -536,70 +618,11 @@ window.addEventListener('unhandledrejection',function(e){
       });
     }
 
-    function from(table) {
-      var params = [];
-
-      var q = {
-        select: function(cols) {
-          params.push('select=' + (cols || '*'));
-          return q;
-        },
-        eq: function(col, val) {
-          params.push(col + '=eq.' + encodeURIComponent(val));
-          return q;
-        },
-        order: function(col, opts) {
-          params.push('order=' + col + (opts && opts.ascending === false ? '.desc' : '.asc'));
-          return q;
-        },
-        insert: function(data) {
-          var single = false;
-          var insertQ = {
-            select: function() { return insertQ; },
-            single: function() { single = true; return insertQ; },
-            then: function(res, rej) {
-              var path = '/rest/v1/' + table;
-              return req('POST', path, data).then(function(r) {
-                if (single && r.data) {
-                  r.data = Array.isArray(r.data) ? r.data[0] : r.data;
-                }
-                return r;
-              }).then(res, rej);
-            }
-          };
-          return insertQ;
-        },
-        update: function(data) {
-          return {
-            eq: function(col, val) {
-              var p = params.slice();
-              p.push(col + '=eq.' + encodeURIComponent(val));
-              return req('PATCH', '/rest/v1/' + table + '?' + p.join('&'), data);
-            }
-          };
-        },
-        delete: function() {
-          return {
-            eq: function(col, val) {
-              var p = params.slice();
-              p.push(col + '=eq.' + encodeURIComponent(val));
-              return req('DELETE', '/rest/v1/' + table + '?' + p.join('&'));
-            }
-          };
-        },
-        then: function(res, rej) {
-          var path = '/rest/v1/' + table + (params.length ? '?' + params.join('&') : '');
-          return req('GET', path).then(res, rej);
-        }
-      };
-      return q;
-    }
-
     function rpc(fn, params) {
       return req('POST', '/rest/v1/rpc/' + fn, params || {});
     }
 
-    return { from: from, rpc: rpc };
+    return { rpc: rpc };
   }
 
   global.supabase = { createClient: createClient };
@@ -607,8 +630,9 @@ window.addEventListener('unhandledrejection',function(e){
 </script>
 <script>
 
-const SUPA_URL = 'https://lfxzgikdqvpyvobjvlbo.supabase.co';
-const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxmeHpnaWtkcXZweXZvYmp2bGJvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExNzIyOTksImV4cCI6MjA5Njc0ODI5OX0.Xhhs5TOobsXAKRkQbpD0jwI1zfn0yKlh-4hGZ9e72Xg';
+// من Supabase > Project Settings > API: رابط المشروع والمفتاح العلني (anon أو publishable) فقط
+const SUPA_URL = '';
+const SUPA_KEY = '';
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
 
 
@@ -631,15 +655,20 @@ const AVATARS = [
 const BAR_COLORS=['#F2803A','#B23A5B','#0E7C7B','#1D2B4F','#D99A1C','#5B8DB8','#7A5AA6','#5E9150','#C95F1C','#8E2543'];
 const DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const TASK_EMOJIS=['⭐','🌟','🏆','🎯','📚','🦁','🚀','💪','🎨','⚽','🎮','🍎','🌙','🌞','🧹','🛁','🛏️','🙏','📖','🎵'];
+const REWARD_EMOJIS=['🎁','🎮','🍽️','📚','🏖️','⚽','🎨','🍎','🚀','🎵'];
+let selRewardEmoji='🎁';
 const PEN_EMOJIS=['😤','🗣️','📱','😡','🤬','💢','🙅','❌','⛔','😠'];
 
 // ===== SESSION =====
-let session = JSON.parse(localStorage.getItem('batal_session')||'null');
-// session = { familyId, familyName, role:'adult'|'child', childId, childName }
+let session = null;
+try{session=JSON.parse(localStorage.getItem('batal_session')||'null');}catch(e){}
+if(!session||!session.token) session=null;
+let setupSeen=false;
+// session = { token, familyName, role:'adult'|'child', childId } والدور تحدده القاعدة لا المتصفح
 
 let db = {
-  children:[], defaultTasks:[], customTasks:[],
-  defaultPenalties:[], teamTasks:[], progress:{}, penaltyLogs:{}, teamProgress:{}
+  children:[], defaultTasks:[], customTasks:[], defaultPenalties:[], teamTasks:[], rewards:[],
+  bonusLogs:[], requests:[], claims:[], progress:{}, penaltyLogs:{}, teamProgress:{}
 };
 
 let selectedChild=null, selectedDay=new Date().getDay();
@@ -653,7 +682,7 @@ let loginRole='adult';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function ico(id){return '<svg class="i" aria-hidden="true"><use href="#i-'+id+'"></use></svg>';}
 // الرمز المحفوظ في قاعدة البيانات يبقى رمزًا تعبيريًا، ويُعرض هنا كأيقونة من الهوية
-const EMOJI_ICONS={'⭐':'star','🌟':'spark','🏆':'trophy','🎯':'target','📚':'books','🦁':'paw','🚀':'rocket','💪':'gym','🎨':'palette','⚽':'ball','🎮':'game','🍎':'apple','🌙':'moon','🌞':'sun','🧹':'broom','🛁':'bath','🛏':'bed','🙏':'mosque','📖':'book','🎵':'music','🤝':'users','🕌':'mosque','📝':'pencil','✏':'pencil','🌱':'plant','🧸':'blocks','🍽':'dinner',
+const EMOJI_ICONS={'⭐':'star','🌟':'spark','🏆':'trophy','🎯':'target','📚':'books','🦁':'paw','🚀':'rocket','💪':'gym','🎨':'palette','⚽':'ball','🎮':'game','🍎':'apple','🌙':'moon','🌞':'sun','🧹':'broom','🛁':'bath','🛏':'bed','🙏':'mosque','📖':'book','🎵':'music','🤝':'users','🕌':'mosque','📝':'pencil','✏':'pencil','🌱':'plant','🧸':'blocks','🍽':'dinner','🎁':'gift','🏖':'beach',
   '😤':'frown','🗣':'speech','📱':'phone','😡':'angry','🤬':'badword','💢':'bolt','🙅':'hand','❌':'x','⛔':'ban','😠':'meh'};
 function emojiIcon(e){
   const id=EMOJI_ICONS[String(e||'').replace(/\uFE0F/g,'')];
@@ -736,78 +765,69 @@ function switchLoginTab(tab, btn){
 
 function selectRole(r){
   loginRole=r;
+  document.getElementById('loginPin').style.display=r==='adult'?'':'none';
   document.getElementById('roleAdult').classList.toggle('sel',r==='adult');
   document.getElementById('roleChild').classList.toggle('sel',r==='child');
 }
 
 async function registerFamily(){
-  const name=document.getElementById('regFamilyName').value.trim();
-  const pass=document.getElementById('regPassword').value;
-  const pass2=document.getElementById('regPasswordConfirm').value;
-  const err=document.getElementById('regErr');
+  const v=id=>document.getElementById(id).value,err=document.getElementById('regErr');
+  const name=v('regFamilyName').trim(),pass=v('regPassword'),pin=v('regPin');
   err.textContent='';
   if(!name){err.textContent='أدخل اسم العائلة';return;}
-  if(pass.length<4){err.textContent='كلمة المرور يجب أن تكون 4 أحرف على الأقل';return;}
-  if(pass!==pass2){err.textContent='كلمة المرور غير متطابقة';return;}
+  if(pass.length<6){err.textContent='كلمة المرور 6 أحرف على الأقل';return;}
+  if(pass!==v('regPasswordConfirm')){err.textContent='كلمتا المرور غير متطابقتين';return;}
+  if(!/^[0-9]{4}$/.test(pin)){err.textContent='رمز الوالد 4 أرقام';return;}
   showLoading('جاري إنشاء العائلة...');
-  const {data,error}=await sb.rpc('register_family',{p_name:name,p_password:pass});
-  hideLoading();
-  if(error||data&&data.error){err.textContent=data&&data.error||'حدث خطأ، حاول مجدداً';return;}
-  session={familyId:data.id, familyName:data.name, role:'adult'};
-  localStorage.setItem('batal_session',JSON.stringify(session));
-  startApp();
+  const r=await call('register_family',{p_name:name,p_password:pass,p_pin:pin});
+  if(r.error){hideLoading();err.textContent=r.error;return;}
+  session={token:r.data.token};
+  await openSession();
 }
 
 async function loginFamily(){
-  const name=document.getElementById('loginFamilyName').value.trim();
-  const pass=document.getElementById('loginPassword').value;
-  const err=document.getElementById('loginErr');
+  const v=id=>document.getElementById(id).value,err=document.getElementById('loginErr');
+  const name=v('loginFamilyName').trim(),pass=v('loginPassword');
   err.textContent='';
   if(!name||!pass){err.textContent='أدخل اسم العائلة وكلمة المرور';return;}
+  if(loginRole==='adult'&&!/^[0-9]{4}$/.test(v('loginPin'))){err.textContent='أدخل رمز الوالد، 4 أرقام';return;}
   showLoading('جاري التحقق...');
-  const {data,error}=await sb.rpc('login_family',{p_name:name,p_password:pass});
-  hideLoading();
-  if(error||data&&data.error){err.textContent=data&&data.error||'حدث خطأ';return;}
-  session={familyId:data.id, familyName:data.name, role:loginRole};
-  localStorage.setItem('batal_session',JSON.stringify(session));
-  if(loginRole==='child'){
-    showChildPicker();
-  } else {
-    startApp();
+  const r=await call('login_family',{p_name:name,p_password:pass});
+  if(r.error){hideLoading();err.textContent=r.error;return;}
+  const token=r.data.token;
+  if(loginRole==='adult'){
+    const p=await call('enter_parent',{p_token:token,p_pin:v('loginPin')});
+    if(p.error){call('logout_family',{p_token:token});hideLoading();err.textContent=p.error;return;}
   }
+  session={token:token};
+  await openSession();
 }
 
 function showChildPicker(){
-  showLoading('جاري التحميل...');
-  sb.from('children').select('*').eq('family_id',session.familyId).order('sort_order')
-  .then(({data})=>{
-    hideLoading();
-    db.children=data||[];
-    const grid=document.getElementById('cpGrid');
-    grid.innerHTML='';
-    db.children.forEach(function(c){
-      var div=document.createElement('button');
-      div.className='cp-card';
-      div.innerHTML='<div class="av">'+getAvatarHtml(c)+'</div><div class="nm">'+esc(c.name)+'</div><div class="sub">'+ptsText(c.points||0)+'</div>';
-      div.onclick=function(){selectChildLogin(c.id,c.name);};
-      grid.appendChild(div);
-    });
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('childPickerScreen').classList.add('show');
+  const grid=document.getElementById('cpGrid');
+  grid.innerHTML=db.children.length?'':emptyHtml('لم يُضف الوالد أطفالًا بعد');
+  db.children.forEach(function(c){
+    var b=document.createElement('button');
+    b.className='cp-card';
+    b.innerHTML='<div class="av">'+getAvatarHtml(c)+'</div><div class="nm">'+esc(c.name)+'</div><div class="sub">'+ptsText(c.points||0)+'</div>';
+    b.onclick=function(){enterChild(c.id);};
+    grid.appendChild(b);
   });
 }
 
-async function selectChildLogin(childId, childName){
-  session.childId=childId; session.childName=childName;
-  localStorage.setItem('batal_session',JSON.stringify(session));
+async function enterChild(id){
+  if(!id) return;
   showLoading('جاري التحميل...');
-  await loadFamilyData();
+  const ok=await mutate('enter_child',{p_child:id});
   hideLoading();
-  document.getElementById('childPickerScreen').classList.remove('show');
-  openChildViewById(childId);
+  if(ok){childTab='map';route();}
 }
 
 function logout(){
+  if(session&&session.token) call('logout_family',{p_token:session.token}).then(clearSession);
+  else clearSession();
+}
+function clearSession(){
   localStorage.removeItem('batal_session');
   location.reload();
 }
@@ -838,32 +858,12 @@ function handlePhotoUploadSetup(e){
 }
 
 async function addChildFromSetup(){
-  var name = document.getElementById('childNameSetup').value.trim();
-  if(!name) return;
-  var age = document.getElementById('childAgeSetup').value;
-  var photo_url = null;
-  if(uploadedPhotoDataSetup){
-    photo_url = await resizePhoto(uploadedPhotoDataSetup, 120);
-  }
-  var newChild = {family_id:session.familyId, name:name, age:age?parseInt(age):null, avatar_idx:selAvatarIdxSetup>=0?selAvatarIdxSetup:0, photo_url:photo_url, points:0, sort_order:0};
-  showLoading('جاري إضافة الطفل...');
-  var result = await sb.from('children').insert(newChild).select().single();
-  hideLoading();
-  if(result.error){ alert('خطأ: '+(result.error.message||JSON.stringify(result.error))); return; }
-  if(result.data){
-    db.children.push(result.data);
-    selectedChild = result.data.id;
-  }
-  document.getElementById('childNameSetup').value = '';
-  document.getElementById('childAgeSetup').value = '';
-  uploadedPhotoDataSetup = null;
-  document.getElementById('uploadPreviewSetup').style.display = 'none';
-  document.getElementById('photoUploadSetup').value = '';
-  selAvatarIdxSetup = 0;
-  document.querySelectorAll('#avatarGridSetup .av-item').forEach(function(el,i){ el.classList.toggle('sel',i===0); });
-  // Ask if want to add more or proceed
-  var addMore = confirm(name + ' تمت الإضافة! هل تريد إضافة طفل آخر؟');
-  if(!addMore){ closeChildSetup(); }
+  const ok=await saveChild('childNameSetup','childAgeSetup',selAvatarIdxSetup,uploadedPhotoDataSetup);
+  if(!ok) return;
+  uploadedPhotoDataSetup=null;
+  document.getElementById('photoUploadSetup').value='';
+  selectAvatarSetup(0);
+  if(!confirm('تمت الإضافة! هل تريد إضافة طفل آخر؟')) closeChildSetup();
 }
 
 async function init(){
@@ -873,6 +873,7 @@ async function init(){
   buildEmojiPicker('defEmojiPicker',TASK_EMOJIS,v=>selDefEmoji=v);
   buildEmojiPicker('penEmojiPicker',PEN_EMOJIS,v=>selPenEmoji=v);
   buildEmojiPicker('teamEmojiPicker',TASK_EMOJIS,v=>selTeamEmoji=v);
+  buildEmojiPicker('rewardEmojiPicker',REWARD_EMOJIS,v=>selRewardEmoji=v);
   buildAvatarGrid();
 
   // Wire up photo upload buttons via JS (not inline onclick)
@@ -921,85 +922,130 @@ async function init(){
     });
   }
 
-  if(session){
-    if(session.role==='child' && session.childId){
-      document.getElementById('loginScreen').classList.add('hidden');
-      showLoading('جاري التحميل...');
-      await loadFamilyData();
-      hideLoading();
-      openChildViewById(session.childId);
-    } else if(session.role==='adult'){
-      document.getElementById('loginScreen').classList.add('hidden');
-      startApp();
-    }
-  }
+  if(session) await openSession();
+  // تحديث تلقائي حتى يصل الاعتماد والطلب بين جوال الوالد وجوال الطفل
+  setInterval(()=>{if(!document.hidden) refresh();},20000);
+  window.addEventListener('online',()=>{if(session) db.today?refresh():openSession();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) refresh();});
 }
 
-async function startApp(){
-  document.getElementById('loginScreen').classList.add('hidden');
+function startApp(){
   document.getElementById('mainApp').style.display='block';
   document.getElementById('familyNameBadge').textContent=session.familyName;
+  if(!db.children.find(c=>c.id===selectedChild)) selectedChild=db.children[0]?db.children[0].id:null;
+  renderAll();
+  if(!db.children.length&&!setupSeen) showChildSetup();
+}
+// يعرض الشاشة المناسبة لدور الجلسة كما حدّدته قاعدة البيانات
+function route(){
+  const child=session.role==='child';
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('childPickerScreen').classList.toggle('show',child&&!session.childId);
+  document.getElementById('childViewOverlay').classList.toggle('show',child&&!!session.childId);
+  document.getElementById('mainApp').style.display=child?'none':'block';
+  if(!child) startApp();
+  else if(session.childId) renderChildView();
+  else showChildPicker();
+}
+async function openSession(){
   showLoading('جاري تحميل بيانات العائلة...');
-  await loadFamilyData();
+  const r=await call('get_state',{p_token:session.token});
   hideLoading();
-  if(db.children.length>0){
-    selectedChild=db.children[0].id;
-    renderAll();
-  } else {
-    // First time - show child setup
-    showChildSetup();
+  if(r.error){
+    if(r.code==='SESSION'){clearSession();return;}
+    document.getElementById('loginErr').textContent=r.error;document.getElementById('regErr').textContent=r.error;
+    toast(r.error);return;
   }
+  applyState(r.data);route();
 }
 
 function showChildSetup(){
   document.getElementById('childSetupOverlay').style.display='flex';
 }
 function closeChildSetup(){
+  setupSeen=true;
   document.getElementById('childSetupOverlay').style.display='none';
   renderAll();
 }
 
 // ===== LOAD DATA FROM SUPABASE =====
-async function loadFamilyData(){
-  const fid=session.familyId;
-  const today=new Date().toISOString().split('T')[0];
-
-  const [ch,dt,ct,dp,tt,pr,pl,tp,bl]=await Promise.all([
-    sb.from('children').select('*').eq('family_id',fid).order('sort_order'),
-    sb.from('default_tasks').select('*').eq('family_id',fid).order('sort_order'),
-    sb.from('custom_tasks').select('*').eq('family_id',fid),
-    sb.from('default_penalties').select('*').eq('family_id',fid),
-    sb.from('team_tasks').select('*').eq('family_id',fid),
-    sb.from('progress').select('*').eq('family_id',fid),
-    sb.from('penalty_logs').select('*').eq('family_id',fid),
-    sb.from('team_progress').select('*').eq('family_id',fid),
-    sb.from('bonus_logs').select('*').eq('family_id',fid),
-  ]);
-
-  db.children=ch.data||[];
-  db.defaultTasks=dt.data||[];
-  db.customTasks=ct.data||[];
-  db.defaultPenalties=dp.data||[];
-  db.teamTasks=tt.data||[];
-
-  // Build progress lookup: child_id__task_id__date => status
-  db.progress={};
-  (pr.data||[]).forEach(r=>{db.progress[r.child_id+'__'+r.task_id+'__'+r.date]=r.status; db.progress[r.child_id+'__'+r.task_id+'__'+r.date+'__id']=r.id;});
-
-  db.penaltyLogs={};
-  (pl.data||[]).forEach(r=>{db.penaltyLogs[r.child_id+'__'+r.penalty_id+'__'+r.date]=true; db.penaltyLogs[r.child_id+'__'+r.penalty_id+'__'+r.date+'__id']=r.id;});
-
-  db.teamProgress={};
-  (tp.data||[]).forEach(r=>{db.teamProgress[r.child_id+'__'+r.team_task_id+'__'+r.date]=true; db.teamProgress[r.child_id+'__'+r.team_task_id+'__'+r.date+'__id']=r.id;});
-
-  db.bonusLogs=bl.data||[];
+// ===== الاتصال بقاعدة البيانات =====
+const ERRORS={SESSION:'انتهت الجلسة، سجّل الدخول من جديد',PARENT_ONLY:'هذه العملية للوالد فقط',NOT_FOUND:'لم يعد هذا العنصر موجودًا',BAD_DAY:'لا يمكن تعديل هذا اليوم'};
+async function call(fn,args){
+  if(!SUPA_URL) return {error:'لم تُربط قاعدة البيانات بعد'};
+  const r=await sb.rpc(fn,args);
+  if(r.error){
+    const code=r.error.message;
+    return {code:code,error:ERRORS[code]||(navigator.onLine===false||/fetch|network|load failed/i.test(code)?'لا يوجد اتصال، حاول مرة أخرى':'تعذّر الحفظ، حاول مرة أخرى')};
+  }
+  if(r.data&&r.data.error) return {error:r.data.error};
+  return {data:r.data};
+}
+let waiting=0,chain=Promise.resolve(),lastState='';
+// تُرسل التعديلات بالترتيب، ولا تُعتمد حالة القاعدة إلا بعد آخرها حتى لا يرتدّ ما على الشاشة
+function mutate(fn,args){
+  waiting++;
+  const run=chain.then(async()=>{
+    const r=await call(fn,Object.assign({p_token:session.token},args));
+    waiting--;
+    if(r.code==='SESSION'){clearSession();return false;}
+    if(r.error) toast(r.error);
+    if(!waiting){
+      if(r.error){lastState='';await refresh();}
+      else {applyState(r.data);renderAll();}
+    }
+    return !r.error;
+  });
+  chain=run.catch(()=>{});
+  return run;
+}
+async function refresh(){
+  if(!session||!session.token||waiting) return;
+  const r=await call('get_state',{p_token:session.token});
+  if(r.code==='SESSION'){clearSession();return;}
+  if(r.error||waiting||JSON.stringify(r.data)===lastState) return;
+  const role=session.role,child=session.childId;
+  applyState(r.data);
+  if(role!==session.role||child!==session.childId) route(); else renderAll();
+}
+function applyState(d){
+  const before=session.role==='child'&&session.childId?db.progress:null;
+  lastState=JSON.stringify(d);
+  session={token:session.token,familyName:d.family.name,role:d.role==='parent'?'adult':'child',childId:d.child_id};
+  localStorage.setItem('batal_session',JSON.stringify({token:session.token}));
+  const kind=k=>d.items.filter(i=>i.kind===k);
+  db={today:d.today,children:d.children,defaultTasks:kind('default'),customTasks:kind('custom'),defaultPenalties:kind('penalty'),teamTasks:kind('team'),rewards:kind('reward'),
+    bonusLogs:d.logs,requests:d.requests,claims:[],progress:{},penaltyLogs:{},teamProgress:{}};
+  const items={};d.items.forEach(i=>items[i.id]=i);
+  d.marks.forEach(m=>{
+    const i=items[m.i],k=pKey(m.c,m.i,m.d);if(!i) return;
+    if(i.kind==='penalty') db.penaltyLogs[k]=true;
+    else {
+      db.progress[k]=m.s;
+      if(i.kind==='team'&&m.s==='done') db.teamProgress[k]=true;
+      if(m.s==='claimed'&&(new Date(d.today)-new Date(m.d))/864e5<=7) db.claims.push({child:m.c,item:i,day:m.d});
+    }
+  });
+  // الطفل يرى الاحتفال لحظة اعتماد الوالد
+  if(before&&session.childId){
+    const won=d.marks.find(m=>m.c===session.childId&&m.s==='done'&&items[m.i]&&before[pKey(m.c,m.i,m.d)]==='claimed');
+    if(won) showCelebration(session.childId,items[won.i].name,items[won.i].points,items[won.i].icon);
+  }
+}
+let toastTimer;
+function toast(t){
+  const b=document.getElementById('toast');
+  b.textContent=t;b.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>b.classList.remove('show'),3500);
 }
 
-function todayStr(){return new Date().toISOString().split('T')[0];}
+function localDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+
+function todayStr(){return localDate(new Date());}
 function dayStr(dayIdx){
-  const today=new Date(),diff=dayIdx-today.getDay(),t=new Date(today);
-  t.setDate(today.getDate()+diff);
-  return t.toISOString().split('T')[0];
+  const t=new Date();
+  t.setDate(t.getDate()+dayIdx-t.getDay());
+  return localDate(t);
 }
 function pKey(cid,tid,date){return cid+'__'+tid+'__'+date;}
 
@@ -1027,9 +1073,46 @@ function getAvatarHtml(child){
 
 // ===== RENDER ALL =====
 function renderAll(){
-  renderLeaderboard(); renderChildChips(); renderTaskList();
-  renderPenaltyList(); renderChildrenList(); renderDefaultTasks();
-  renderDefaultPenalties(); renderTeamTasks(); updateGoalSection();
+  if(session.role==='child'){if(session.childId) renderChildView(); else showChildPicker();return;}
+  if(!db.children.find(c=>c.id===selectedChild)) selectedChild=db.children[0]?db.children[0].id:null;
+  renderApprovals();renderLeaderboard();renderChildChips();updateGoalSection();renderTaskList();
+  renderPenaltyList();renderChildrenList();renderDefaultTasks();
+  renderDefaultPenalties();renderRewards();renderTeamTasks();
+}
+
+// ===== طلبات تنتظر الوالد =====
+function renderApprovals(){
+  const box=document.getElementById('approvals');
+  const kid=id=>db.children.find(c=>c.id===id);
+  const reqs=db.requests.filter(r=>r.status==='pending');
+  const n=db.claims.length+reqs.length;
+  const badge=document.getElementById('navBadge');
+  badge.textContent=n;badge.style.display=n?'':'none';
+  box.innerHTML='';
+  if(!n) return;
+  box.innerHTML='<div class="appr-head"><h2 class="sec">'+(n===1?'طلب ينتظرك':n===2?'طلبان ينتظرانك':n+(n<11?' طلبات تنتظرك':' طلبًا ينتظرك'))+'</h2>'+(db.claims.length>1?'<button class="mini">اعتماد كل المهام</button>':'')+'</div>';
+  const add=(c,icon,name,sub,noText,yes,no)=>{
+    const d=document.createElement('div');d.className='panel';
+    d.innerHTML='<div class="team-head"><span class="av">'+getAvatarHtml(c)+'</span><div class="grow"><div class="nm">'+esc(name)+'</div><div class="sub">'+sub+'</div></div><div class="ib">'+emojiIcon(icon)+'</div></div><div class="two"><button class="btn">'+ico('check')+'اعتماد</button><button class="btn btn-line">'+noText+'</button></div>';
+    const b=d.querySelectorAll('.btn');b[0].onclick=yes;b[1].onclick=no;
+    box.appendChild(d);
+  };
+  const settle=(x,s)=>{
+    db.claims=db.claims.filter(y=>y!==x);
+    renderApprovals();
+    return mutate('set_mark',{p_child:x.child,p_item:x.item.id,p_day:x.day,p_status:s});
+  };
+  db.claims.forEach(x=>{
+    const c=kid(x.child);if(!c) return;
+    add(c,x.item.icon,x.item.name,esc(c.name)+'، '+ptsText(x.item.points)+(x.day!==db.today?'، يوم '+DAYS[new Date(x.day+'T12:00').getDay()]:''),'يعيدها',()=>settle(x,'done'),()=>settle(x,null));
+  });
+  reqs.forEach(r=>{
+    const c=kid(r.child_id);if(!c) return;
+    const go=ok=>{db.requests=db.requests.filter(y=>y!==r);renderApprovals();mutate('resolve_reward',{p_request:r.id,p_ok:ok});};
+    add(c,r.icon,r.name,esc(c.name)+' يطلب مكافأة بـ '+ptsText(r.points),'ليس الآن',()=>go(true),()=>go(false));
+  });
+  const all=box.querySelector('.mini');
+  if(all) all.onclick=()=>db.claims.slice().forEach(x=>settle(x,'done'));
 }
 
 // ===== LEADERBOARD =====
@@ -1069,11 +1152,10 @@ function getStreak(cid){
   let s=0;
   for(let i=0;i<30;i++){
     const d=new Date();d.setDate(d.getDate()-i);
-    const dstr=d.toISOString().split('T')[0];
+    const dstr=localDate(d);
     const tasks=getAllTasksForDay(d.getDay());
     if(!tasks.length) continue;
-    const done=tasks.filter(t=>db.progress[pKey(cid,t.id,dstr)]==='done').length;
-    if(done>0)s++;else if(i>0)break;
+    if(tasks.some(t=>db.progress[pKey(cid,t.id,dstr)]==='done')) s++; else if(i>0) break;
   }
   return s;
 }
@@ -1126,14 +1208,10 @@ function openGoalModal(cid){
   document.getElementById('goalInput').value=c&&c.goal||'';
   document.getElementById('goalModal').classList.add('show');
 }
-async function saveGoal(){
-  const val=document.getElementById('goalInput').value.trim();
+function saveGoal(){
   if(!goalModalChildId) return;
-  await sb.from('children').update({goal:val||null}).eq('id',goalModalChildId);
-  const c=db.children.find(x=>x.id===goalModalChildId);
-  if(c) c.goal=val||null;
   document.getElementById('goalModal').classList.remove('show');
-  updateGoalSection();renderLeaderboard();renderChildrenList();
+  mutate('set_goal',{p_child:goalModalChildId,p_goal:document.getElementById('goalInput').value.trim()});
 }
 
 // ===== TASKS =====
@@ -1152,8 +1230,8 @@ function renderTaskList(){
     const type=db.defaultTasks.find(x=>x.id===t.id)?'default':'custom';
     const pts=t.points||10;
     const div=document.createElement('div');
-    div.className='task '+(st||'');
-    div.innerHTML='<div class="ib">'+emojiIcon(t.icon)+'</div><div class="grow"><div class="nm">'+esc(t.name)+'</div><div class="sub">'+ptsText(pts)+(t.time_label?'، '+esc(t.time_label):'')+'</div></div>'
+    div.className='task '+(st==='claimed'?'':st||'');
+    div.innerHTML='<div class="ib">'+emojiIcon(t.icon)+'</div><div class="grow"><div class="nm">'+esc(t.name)+'</div><div class="sub">'+ptsText(pts)+(t.time_label?'، '+esc(t.time_label):'')+(st==='claimed'?'، ينتظر اعتمادك':'')+'</div></div>'
       +'<div class="acts"><button class="tbtn '+(st==='done'?'on':'')+'" aria-label="أنجز" aria-pressed="'+(st==='done')+'">'+ico('check')+'</button><button class="tbtn no '+(st==='failed'?'on':'')+'" aria-label="لم ينجز" aria-pressed="'+(st==='failed')+'">'+ico('x')+'</button></div>';
     const btns=div.querySelectorAll('.tbtn');
     btns[0].onclick=()=>setProgress(t.id,'done',t.name,pts,t.icon,type);
@@ -1162,42 +1240,19 @@ function renderTaskList(){
   });
 }
 
-async function setProgress(tid,status,tname,pts,icon,type){
+function setProgress(tid,status,tname,pts,icon){
   if(!selectedChild) return;
-  const dateS=dayStr(selectedDay);
-  const k=pKey(selectedChild,tid,dateS);
-  const prev=db.progress[k];
-  const existingId=db.progress[k+'__id'];
-
-  if(prev===status){
-    // Undo - update UI immediately
-    delete db.progress[k]; delete db.progress[k+'__id'];
-    if(status==='done') adjustPtsLocal(selectedChild,-pts);
-    renderTaskList(); renderLeaderboard();
-    // Save in background
-    if(existingId) sb.from('progress').delete().eq('id',existingId);
-    if(status==='done') sb.from('children').update({points:db.children.find(function(x){return x.id===selectedChild;}).points}).eq('id',selectedChild);
-  } else {
-    // Update UI immediately
-    if(prev==='done') adjustPtsLocal(selectedChild,-pts);
-    db.progress[k]=status;
-    if(status==='done'){
-      adjustPtsLocal(selectedChild,pts);
-      if(window.playStar) window.playStar();
-      showCelebration(selectedChild,tname,pts,icon);
-    }
-    renderTaskList(); renderLeaderboard();
-    // Save in background
-    if(existingId){
-      sb.from('progress').update({status}).eq('id',existingId);
-    } else {
-      sb.from('progress').insert({family_id:session.familyId,child_id:selectedChild,task_id:tid,task_type:type,status,date:dateS}).select().single().then(function(r){
-        if(r.data) db.progress[k+'__id']=r.data.id;
-      });
-    }
-    var child=db.children.find(function(x){return x.id===selectedChild;});
-    if(child) sb.from('children').update({points:child.points}).eq('id',selectedChild);
+  const day=dayStr(selectedDay),k=pKey(selectedChild,tid,day),prev=db.progress[k];
+  const next=prev===status?null:status;
+  if(prev==='done') adjustPtsLocal(selectedChild,-pts);
+  if(next) db.progress[k]=next; else delete db.progress[k];
+  if(next==='done'){
+    adjustPtsLocal(selectedChild,pts);
+    if(window.playStar) window.playStar();
+    showCelebration(selectedChild,tname,pts,icon);
   }
+  renderTaskList();renderLeaderboard();
+  mutate('set_mark',{p_child:selectedChild,p_item:tid,p_day:day,p_status:next});
 }
 
 function adjustPtsLocal(childId, delta){
@@ -1206,11 +1261,6 @@ function adjustPtsLocal(childId, delta){
   c.points=Math.max(0,(c.points||0)+delta);
 }
 
-async function updatePoints(childId, delta){
-  adjustPtsLocal(childId, delta);
-  var c=db.children.find(function(x){return x.id===childId;});
-  if(c) await sb.from('children').update({points:c.points}).eq('id',childId);
-}
 
 // ===== PENALTIES =====
 function renderPenaltyList(){
@@ -1228,30 +1278,17 @@ function renderPenaltyList(){
   });
 }
 
-async function togglePenalty(pid,pname,pts,icon){
+function togglePenalty(pid,pname,pts){
   if(!selectedChild) return;
-  const dateS=dayStr(selectedDay);
-  const k=selectedChild+'__'+pid+'__'+dateS;
-  const existingId=db.penaltyLogs[k+'__id'];
-  if(db.penaltyLogs[k]){
-    delete db.penaltyLogs[k]; delete db.penaltyLogs[k+'__id'];
-    adjustPtsLocal(selectedChild,pts);
-    renderPenaltyList(); renderLeaderboard();
-    if(existingId) sb.from('penalty_logs').delete().eq('id',existingId);
-    var child=db.children.find(function(x){return x.id===selectedChild;});
-    if(child) sb.from('children').update({points:child.points}).eq('id',selectedChild);
-  } else {
+  const day=dayStr(selectedDay),k=pKey(selectedChild,pid,day),on=!db.penaltyLogs[k];
+  if(on){
     db.penaltyLogs[k]=true;
-    adjustPtsLocal(selectedChild,-pts);
     if(window.playPop) window.playPop();
-    showPenalty(selectedChild,pname,pts,icon);
-    renderPenaltyList(); renderLeaderboard();
-    sb.from('penalty_logs').insert({family_id:session.familyId,child_id:selectedChild,penalty_id:pid,date:dateS}).select().single().then(function(r){
-      if(r.data) db.penaltyLogs[k+'__id']=r.data.id;
-    });
-    var child=db.children.find(function(x){return x.id===selectedChild;});
-    if(child) sb.from('children').update({points:child.points}).eq('id',selectedChild);
-  }
+    showPenalty(selectedChild,pname,pts);
+  } else delete db.penaltyLogs[k];
+  adjustPtsLocal(selectedChild,on?-pts:pts);
+  renderPenaltyList();renderLeaderboard();
+  mutate('set_mark',{p_child:selectedChild,p_item:pid,p_day:day,p_status:on?'done':null});
 }
 
 function showPenalty(cid,pname,pts){
@@ -1287,54 +1324,47 @@ function renderTeamTasks(){
   });
 }
 
-async function toggleTeamMember(ttid,cid,pts,tname,icon){
-  const todayDate=dayStr(new Date().getDay());
-  const k=cid+'__'+ttid+'__'+todayDate;
-  const existingId=db.teamProgress[k+'__id'];
-  if(db.teamProgress[k]){
-    if(existingId) await sb.from('team_progress').delete().eq('id',existingId);
-    delete db.teamProgress[k]; delete db.teamProgress[k+'__id'];
-    await updatePoints(cid,-pts);
-  } else {
-    const {data}=await sb.from('team_progress').insert({family_id:session.familyId,child_id:cid,team_task_id:ttid,date:todayDate}).select().single();
-    if(data) db.teamProgress[k+'__id']=data.id;
-    db.teamProgress[k]=true;
-    await updatePoints(cid,pts);
-    const allDone=db.children.every(c=>db.teamProgress[c.id+'__'+ttid+'__'+todayDate]);
-    if(allDone){
-      document.getElementById('teamCelMsg').textContent=tname;
-      document.getElementById('teamCelPts').textContent='+'+ptsText(pts)+' لكل واحد';
-      document.getElementById('teamCelOverlay').classList.add('show');
-      launchConfetti();
-    }
+function toggleTeamMember(ttid,cid,pts,tname){
+  const day=dayStr(new Date().getDay()),k=pKey(cid,ttid,day),on=!db.teamProgress[k];
+  if(on) db.teamProgress[k]=true; else delete db.teamProgress[k];
+  adjustPtsLocal(cid,on?pts:-pts);
+  if(on&&db.children.every(c=>db.teamProgress[pKey(c.id,ttid,day)])){
+    document.getElementById('teamCelMsg').textContent=tname;
+    document.getElementById('teamCelPts').textContent='+'+ptsText(pts)+' لكل واحد';
+    document.getElementById('teamCelOverlay').classList.add('show');
+    launchConfetti();
   }
   renderTeamTasks();renderLeaderboard();
+  mutate('set_mark',{p_child:cid,p_item:ttid,p_day:day,p_status:on?'done':null});
 }
 
-async function addTeamTask(){
-  const name=document.getElementById('teamTaskName').value.trim();if(!name) return;
-  const pts=parseInt(document.getElementById('teamTaskPts').value);
-  const day=document.getElementById('teamTaskDay').value;
-  const {data}=await sb.from('team_tasks').insert({family_id:session.familyId,icon:selTeamEmoji,name,points:pts,day_of_week:day}).select().single();
-  if(data) db.teamTasks.push(data);
-  document.getElementById('teamTaskName').value='';
-  renderTeamTasks();
+async function addItem(kind,nameId,icon,pts,time,day){
+  const el=document.getElementById(nameId),name=el.value.trim();
+  if(!name){el.focus();return false;}
+  const ok=await mutate('add_item',{p_kind:kind,p_icon:icon,p_name:name,p_points:parseInt(pts),p_time:time||null,p_day:day||'all'});
+  if(ok) el.value='';
+  return ok;
 }
+function removeItem(id){
+  if(confirm('حذف هذا العنصر؟ تبقى النقاط التي اكتُسبت منه.')) mutate('remove_item',{p_item:id});
+}
+function fv(id){return document.getElementById(id).value;}
+function addTeamTask(){addItem('team','teamTaskName',selTeamEmoji,fv('teamTaskPts'),null,fv('teamTaskDay'));}
 
-async function deleteTeamTask(id){
-  await sb.from('team_tasks').delete().eq('id',id);
-  db.teamTasks=db.teamTasks.filter(t=>t.id!==id);
-  renderTeamTasks();
-}
+function deleteTeamTask(id){removeItem(id);}
 
 // ===== CHILD VIEW =====
-function openChildView(cid){if(cid) openChildViewById(cid);}
-function openChildViewById(cid){
-  const c=db.children.find(x=>x.id===cid);if(!c) return;
-  const today=new Date().getDay(),todayDate=dayStr(today);
-  const isChild=session&&session.role==='child';
-  document.getElementById('childViewOverlay').classList.add('show');
-  document.getElementById('childViewOverlay').scrollTop=0;
+// ===== شاشة الطفل =====
+let childTab='map';
+function showChildTab(t){childTab=t;renderChildView();document.getElementById('childViewOverlay').scrollTop=0;}
+function renderChildView(){
+  const cid=session.childId,c=db.children.find(x=>x.id===cid);if(!c) return;
+  document.getElementById('cvMap').style.display=childTab==='map'?'':'none';
+  document.getElementById('cvStore').style.display=childTab==='store'?'':'none';
+  document.getElementById('cvTabMap').classList.toggle('active',childTab==='map');
+  document.getElementById('cvTabStore').classList.toggle('active',childTab==='store');
+  if(childTab==='store'){renderStore(c);return;}
+  const todayDate=db.today,today=new Date(todayDate+'T12:00').getDay();
   drawCaravan('cvScene');
   document.getElementById('cvAvatar').innerHTML=getAvatarHtml(c);
   document.getElementById('cvName').textContent='مهام '+c.name+' اليوم';
@@ -1342,33 +1372,91 @@ function openChildViewById(cid){
   const lv=getLevelXP(c.points||0);
   document.getElementById('cvLevel').innerHTML='<div><span>المستوى '+lv.info.lvl+': '+lv.info.title+'</span><span>'+(lv.info.next===999?'أعلى مستوى':'بقي '+(lv.info.next-(c.points||0)))+'</span></div><div class="bar"><i style="width:'+lv.pct+'%"></i></div>';
   document.getElementById('cvGoalBox').innerHTML=c.goal?'<div class="task"><div class="ib t">'+ico('target')+'</div><div class="grow"><div class="nm">'+esc(c.goal)+'</div><div class="sub">هدفي هذا الأسبوع</div></div></div>':'';
-  document.getElementById('cvClose').textContent=isChild?'تسجيل الخروج':'رجوع إلى شاشة الوالد';
-  const row=(cls,icon,name,sub,st,ib)=>'<div class="task '+cls+'"><div class="ib '+(ib||'')+'">'+icon+'</div><div class="grow"><div class="nm">'+esc(name)+'</div><div class="sub">'+sub+'</div></div>'+(st||'')+'</div>';
-  const STATE={done:'<span class="st">'+ico('check')+'أحسنت</span>',failed:'<span class="st">'+ico('x')+'لم تُنجز</span>'};
-  const wait='<span class="st">'+ico('clock')+'بانتظارك</span>';
+  const row=(cls,icon,name,sub,st)=>'<div class="task '+cls+'"><div class="ib">'+icon+'</div><div class="grow"><div class="nm">'+esc(name)+'</div><div class="sub">'+sub+'</div></div>'+(st||'')+'</div>';
+  const task=(t,extra)=>{
+    const st=db.progress[pKey(cid,t.id,todayDate)];
+    const end=st==='done'?'<span class="st">'+ico('check')+'أحسنت</span>'
+      :st==='failed'?'<span class="st">'+ico('x')+'لم تُنجز</span>'
+      :st==='claimed'?'<button class="st wait" data-claim="'+t.id+'" data-on="0" aria-label="تراجع عن الإرسال">'+ico('clock')+'عند الوالد</button>'
+      :'<button class="did" data-claim="'+t.id+'" data-on="1">أنجزتها!</button>';
+    return row(st==='claimed'?'':st||'',emojiIcon(t.icon),t.name,ptsText(t.points)+extra+(t.time_label?'، '+esc(t.time_label):''),end);
+  };
   const tasks=getAllTasksForDay(today);
   const doneN=tasks.filter(t=>db.progress[pKey(cid,t.id,todayDate)]==='done').length;
   document.getElementById('cvDone').textContent=tasks.length?'أنجزت '+doneN+' من '+tasks.length:'';
-  let html=tasks.length?tasks.map(t=>{
-    const st=db.progress[pKey(cid,t.id,todayDate)];
-    return row(st||'',emojiIcon(t.icon),t.name,ptsText(t.points||10)+(t.time_label?'، '+esc(t.time_label):''),STATE[st]||wait);
-  }).join(''):emptyHtml('لا توجد مهام اليوم، استمتع بوقتك');
-  const teamToday=db.teamTasks.filter(tt=>tt.day_of_week==='all'||parseInt(tt.day_of_week)===today);
-  if(teamToday.length) html+='<h2 class="sec">مهام الفريق</h2>'+teamToday.map(tt=>{
-    const done=!!db.teamProgress[cid+'__'+tt.id+'__'+todayDate];
-    return row(done?'done':'',emojiIcon(tt.icon),tt.name,ptsText(tt.points)+' لكل طفل',done?STATE.done:wait);
-  }).join('');
-  const logs=(db.bonusLogs||[]).filter(l=>l.child_id===cid&&l.date===todayDate);
-  const pens=db.defaultPenalties.filter(p=>db.penaltyLogs[cid+'__'+p.id+'__'+todayDate]);
+  let html=tasks.length?tasks.map(t=>task(t,'')).join(''):emptyHtml('لا توجد مهام اليوم، استمتع بوقتك');
+  const team=db.teamTasks.filter(tt=>tt.day_of_week==='all'||parseInt(tt.day_of_week)===today);
+  if(team.length) html+='<h2 class="sec">مهام الفريق</h2>'+team.map(t=>task(t,' لكل طفل')).join('');
+  const logs=db.bonusLogs.filter(l=>l.child_id===cid&&l.date===todayDate);
+  const pens=db.defaultPenalties.filter(p=>db.penaltyLogs[pKey(cid,p.id,todayDate)]);
   if(logs.length||pens.length) html+='<h2 class="sec">سجل اليوم</h2>'
     +logs.map(l=>l.type==='grant'?row('done',ico('gift'),l.reason,'مكافأة '+ptsText(l.points)):row('failed',ico('minus'),l.reason,'خصم '+ptsText(l.points))).join('')
     +pens.map(p=>row('failed',emojiIcon(p.icon),p.name,'خصم '+ptsText(p.points))).join('');
-  document.getElementById('cvBody').innerHTML=html;
+  const body=document.getElementById('cvBody');
+  body.innerHTML=html;
+  body.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{
+    const on=b.dataset.on==='1',k=pKey(cid,b.dataset.claim,todayDate);
+    if(on){db.progress[k]='claimed';if(window.playPop) window.playPop();toast('أحسنت! أرسلناها إلى الوالد');}
+    else delete db.progress[k];
+    renderChildView();
+    mutate('claim_task',{p_item:b.dataset.claim,p_on:on});
+  });
 }
-function closeChildView(){
-  if(session&&session.role==='child'){confirmLogout();return;}
-  document.getElementById('childViewOverlay').classList.remove('show');
+function renderStore(c){
+  document.getElementById('storeBalance').innerHTML='<span class="num">'+c.balance+'</span> '+unit(c.balance);
+  const grid=document.getElementById('storeGrid');
+  const mine=db.requests.filter(r=>r.child_id===c.id);
+  grid.innerHTML=db.rewards.length?'':emptyHtml('لم يُضف الوالد مكافآت بعد');
+  db.rewards.forEach((r,n)=>{
+    const wait=mine.some(q=>q.item_id===r.id&&q.status==='pending'),can=c.balance>=r.points;
+    const d=document.createElement('div');d.className='prize c'+n%4;
+    d.innerHTML='<div class="pic">'+emojiIcon(r.icon)+'</div><div class="in"><div class="nm">'+esc(r.name)+'</div><div class="bar"><i style="width:'+(wait?100:Math.min(100,c.balance/r.points*100))+'%"></i></div>'
+      +(wait?'<div class="note">عند الوالد</div>':can?'<button class="did">اطلبها بـ '+r.points+'</button>':'<div class="note">بقي '+ptsText(r.points-c.balance)+'</div>')+'</div>';
+    const b=d.querySelector('button');
+    if(b) b.onclick=async()=>{b.disabled=true;if(await mutate('request_reward',{p_item:r.id})) toast('وصل طلبك إلى الوالد');};
+    grid.appendChild(d);
+  });
+  const got=mine.filter(q=>q.status!=='pending').reverse();
+  document.getElementById('storeLog').innerHTML=got.length?'<h2 class="sec">طلباتي السابقة</h2>'+got.map(q=>'<div class="task '+(q.status==='approved'?'done':'')+'"><div class="ib">'+emojiIcon(q.icon)+'</div><div class="grow"><div class="nm">'+esc(q.name)+'</div><div class="sub">'+(q.status==='approved'?'وافق الوالد':'ليس الآن، عادت نقاطك')+'</div></div></div>').join(''):'';
 }
+
+// ===== رمز الوالد =====
+function openPin(){
+  const i=document.getElementById('pinInput');i.value='';
+  document.getElementById('pinErr').textContent='';
+  document.getElementById('pinModal').classList.add('show');i.focus();
+}
+async function submitPin(){
+  const i=document.getElementById('pinInput'),err=document.getElementById('pinErr');
+  if(!/^[0-9]{4}$/.test(i.value)){err.textContent='الرمز 4 أرقام';return;}
+  const r=await call('enter_parent',{p_token:session.token,p_pin:i.value});
+  i.value='';
+  if(r.error){err.textContent=r.error;return;}
+  document.getElementById('pinModal').classList.remove('show');
+  applyState(r.data);route();
+}
+async function changePin(){
+  const i=document.getElementById('newPin');
+  if(!/^[0-9]{4}$/.test(i.value)){toast('رمز الوالد 4 أرقام');return;}
+  if(await mutate('set_pin',{p_pin:i.value})){i.value='';toast('تغيّر رمز الوالد');}
+}
+async function deleteFamily(){
+  const name=fv('delFamilyName').trim();
+  if(!name||!confirm('حذف العائلة وكل بياناتها نهائيًا؟')) return;
+  const r=await call('delete_family',{p_token:session.token,p_name:name});
+  if(r.error){toast(r.error);return;}
+  clearSession();
+}
+
+// ===== التثبيت على الجوال =====
+let installEvent=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;});
+function installApp(){
+  if(installEvent){installEvent.prompt();installEvent=null;return;}
+  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){toast('التطبيق مثبّت على جهازك');return;}
+  toast(/iphone|ipad|ipod/i.test(navigator.userAgent)?'في Safari: اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية»':'من قائمة المتصفح، اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»');
+}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 // ===== CHILDREN MANAGEMENT =====
 function renderChildrenList(){
@@ -1378,7 +1466,7 @@ function renderChildrenList(){
   db.children.forEach(c=>{
     const div=document.createElement('div');
     div.className='task';
-    div.innerHTML='<div class="av lg">'+getAvatarHtml(c)+'</div><div class="grow"><div class="nm">'+esc(c.name)+'</div><div class="sub">'+(c.age?'العمر '+esc(c.age)+'، ':'')+ptsText(c.points||0)+'</div>'+(c.goal?'<div class="tags"><span class="tag">'+ico('target')+esc(c.goal)+'</span></div>':'')+'</div><div class="acts"><button class="round goal-btn" aria-label="هدف الأسبوع">'+ico('target')+'</button><button class="round del" aria-label="حذف الطفل">'+ico('trash')+'</button></div>';
+    div.innerHTML='<div class="av lg">'+getAvatarHtml(c)+'</div><div class="grow"><div class="nm">'+esc(c.name)+'</div><div class="sub">'+(c.age?'العمر '+esc(c.age)+'، ':'')+'الرصيد '+c.balance+'</div>'+(c.goal?'<div class="tags"><span class="tag">'+ico('target')+esc(c.goal)+'</span></div>':'')+'</div><div class="acts"><button class="round goal-btn" aria-label="هدف الأسبوع">'+ico('target')+'</button><button class="round del" aria-label="حذف الطفل">'+ico('trash')+'</button></div>';
     div.querySelector('.goal-btn').onclick=()=>openGoalModal(c.id);
     div.querySelector('.del').onclick=()=>deleteChild(c.id);
     cont.appendChild(div);
@@ -1406,30 +1494,21 @@ function handlePhotoUpload(e){
   reader.readAsDataURL(file);
 }
 
-async function addChild(){
-  const name=document.getElementById('childName').value.trim();if(!name) return;
-  const age=document.getElementById('childAge').value;
-  const sortOrder=db.children.length;
-  let photo_url=null;
-  if(uploadedPhotoData){
-    // Resize photo to max 120x120 before storing
-    photo_url = await resizePhoto(uploadedPhotoData, 120);
-  }
-  const newChild={family_id:session.familyId,name,age:age?parseInt(age):null,avatar_idx:selAvatarIdx>=0?selAvatarIdx:0,photo_url,points:0,sort_order:sortOrder};
+async function saveChild(nameId,ageId,idx,photo){
+  const name=fv(nameId).trim(),age=parseInt(fv(ageId));
+  if(!name){document.getElementById(nameId).focus();return false;}
+  if(age&&(age<1||age>18)){toast('العمر من 1 إلى 18');return false;}
+  const small=photo?await resizePhoto(photo,160):null;
   showLoading('جاري إضافة الطفل...');
-  const {data,error}=await sb.from('children').insert(newChild).select().single();
+  const ok=await mutate('add_child',{p_name:name.slice(0,40),p_age:age||null,p_avatar:Math.max(0,idx),p_photo:small});
   hideLoading();
-  if(error){alert('خطأ في الإضافة: '+(error.message||JSON.stringify(error)));return;}
-  if(data){
-    db.children.push(data);
-    if(!selectedChild) selectedChild=data.id;
-  }
-  document.getElementById('childName').value='';
-  document.getElementById('childAge').value='';
-  uploadedPhotoData=null;
-  document.getElementById('uploadPreview').style.display='none';
+  if(ok){document.getElementById(nameId).value='';document.getElementById(ageId).value='';}
+  return ok;
+}
+async function addChild(){
+  if(!await saveChild('childName','childAge',selAvatarIdx,uploadedPhotoData)) return;
   document.getElementById('photoUpload').value='';
-  renderAll();
+  selectAvatar(0);
 }
 
 function resizePhoto(dataUrl, maxSize){
@@ -1448,73 +1527,38 @@ function resizePhoto(dataUrl, maxSize){
   });
 }
 
-async function deleteChild(id){
-  if(!confirm('حذف هذا الطفل وكل بياناته؟')) return;
-  await sb.from('children').delete().eq('id',id);
-  db.children=db.children.filter(c=>c.id!==id);
-  if(selectedChild===id) selectedChild=db.children[0]&&db.children[0].id||null;
-  renderAll();
+function deleteChild(id){
+  if(confirm('حذف هذا الطفل وكل بياناته؟')) mutate('delete_child',{p_child:id});
 }
 
 // ===== DEFAULT TASKS =====
-function renderDefaultTasks(){
-  const cont=document.getElementById('defaultTasksList');
+function itemRows(id,list,cls,sub){
+  const cont=document.getElementById(id);
   cont.innerHTML='';
-  db.defaultTasks.forEach(t=>{
+  list.forEach(t=>{
     const div=document.createElement('div');div.className='task';
-    div.innerHTML='<div class="ib">'+emojiIcon(t.icon)+'</div><div class="grow"><div class="nm">'+esc(t.name)+'</div><div class="sub">'+ptsText(t.points)+(t.time_label?'، '+esc(t.time_label):'')+'</div></div><button class="round del" aria-label="حذف المهمة">'+ico('trash')+'</button>';
-    div.querySelector('.del').onclick=()=>deleteDefaultTask(t.id);
+    div.innerHTML='<div class="ib '+cls+'">'+emojiIcon(t.icon)+'</div><div class="grow"><div class="nm">'+esc(t.name)+'</div><div class="sub">'+sub(t)+'</div></div><button class="round del" aria-label="حذف">'+ico('trash')+'</button>';
+    div.querySelector('.del').onclick=()=>removeItem(t.id);
     cont.appendChild(div);
   });
+}
+function renderDefaultTasks(){
+  itemRows('defaultTasksList',[...db.defaultTasks,...db.customTasks],'',t=>ptsText(t.points)+(t.time_label?'، '+esc(t.time_label):'')+(t.day_of_week!=='all'?'، يوم '+DAYS[+t.day_of_week]:''));
+}
+function renderRewards(){itemRows('rewardsList',db.rewards,'t',t=>ptsText(t.points));}
+function addReward(){
+  const p=parseInt(fv('rewardPts'));
+  if(!(p>=1&&p<=1000)){toast('السعر من 1 إلى 1000 نقطة');return;}
+  addItem('reward','rewardName',selRewardEmoji,p);
 }
 async function addDefaultTask(){
-  const name=document.getElementById('defTaskName').value.trim();if(!name) return;
-  const time_label=document.getElementById('defTaskTime').value.trim();
-  const points=parseInt(document.getElementById('defTaskPts').value);
-  const {data}=await sb.from('default_tasks').insert({family_id:session.familyId,icon:selDefEmoji,name,time_label,points,sort_order:db.defaultTasks.length}).select().single();
-  if(data) db.defaultTasks.push(data);
-  document.getElementById('defTaskName').value='';document.getElementById('defTaskTime').value='';
-  renderDefaultTasks();renderTaskList();
-}
-async function deleteDefaultTask(id){
-  await sb.from('default_tasks').delete().eq('id',id);
-  db.defaultTasks=db.defaultTasks.filter(t=>t.id!==id);
-  renderDefaultTasks();renderTaskList();
+  if(await addItem('default','defTaskName',selDefEmoji,fv('defTaskPts'),fv('defTaskTime').trim())) document.getElementById('defTaskTime').value='';
 }
 
-function renderDefaultPenalties(){
-  const cont=document.getElementById('defaultPenaltiesList');
-  cont.innerHTML='';
-  db.defaultPenalties.forEach(p=>{
-    const div=document.createElement('div');div.className='task';
-    div.innerHTML='<div class="ib b">'+emojiIcon(p.icon)+'</div><div class="grow"><div class="nm">'+esc(p.name)+'</div><div class="sub bad">خصم '+ptsText(p.points)+'</div></div><button class="round del" aria-label="حذف السلوك">'+ico('trash')+'</button>';
-    div.querySelector('.del').onclick=()=>deleteDefaultPenalty(p.id);
-    cont.appendChild(div);
-  });
-}
-async function addDefaultPenalty(){
-  const name=document.getElementById('penName').value.trim();if(!name) return;
-  const points=parseInt(document.getElementById('penPts').value);
-  const {data}=await sb.from('default_penalties').insert({family_id:session.familyId,icon:selPenEmoji,name,points}).select().single();
-  if(data) db.defaultPenalties.push(data);
-  document.getElementById('penName').value='';
-  renderDefaultPenalties();renderPenaltyList();
-}
-async function deleteDefaultPenalty(id){
-  await sb.from('default_penalties').delete().eq('id',id);
-  db.defaultPenalties=db.defaultPenalties.filter(p=>p.id!==id);
-  renderDefaultPenalties();renderPenaltyList();
-}
+function renderDefaultPenalties(){itemRows('defaultPenaltiesList',db.defaultPenalties,'b',p=>'خصم '+ptsText(p.points));}
+function addDefaultPenalty(){addItem('penalty','penName',selPenEmoji,fv('penPts'));}
 
-async function addCustomTask(){
-  const name=document.getElementById('newTaskName').value.trim();if(!name) return;
-  const points=parseInt(document.getElementById('newTaskPts').value);
-  const day_of_week=document.getElementById('newTaskDay').value;
-  const {data}=await sb.from('custom_tasks').insert({family_id:session.familyId,icon:selTaskEmoji,name,points,day_of_week}).select().single();
-  if(data) db.customTasks.push(data);
-  document.getElementById('newTaskName').value='';
-  renderTaskList();
-}
+function addCustomTask(){addItem('custom','newTaskName',selTaskEmoji,fv('newTaskPts'),null,fv('newTaskDay'));}
 
 // ===== BONUS POINTS =====
 function changeDeductPts(delta){
@@ -1527,43 +1571,24 @@ function changeBonusPts(delta){
   document.getElementById('bonusPtsDisplay').textContent = bonusPts;
 }
 
-async function deductPoints(){
+function deductPoints(){
+  const el=document.getElementById('deductReasonName'),name=el.value.trim();
   if(!selectedChild) return;
-  var name = document.getElementById('deductReasonName').value.trim();
-  if(!name){ alert('اكتب سبب الخصم أولاً'); return; }
-  var c = db.children.find(function(x){ return x.id===selectedChild; });
-  if(!c) return;
-  if((c.points||0) < deductPts){ alert('النقاط الحالية أقل من المقدار المطلوب خصمه'); return; }
-  adjustPtsLocal(selectedChild, -deductPts);
-  document.getElementById('deductReasonName').value = '';
-  showPenalty(selectedChild, name, deductPts);
-  renderLeaderboard(); renderChildChips();
-  var logEntry = {family_id:session.familyId, child_id:selectedChild, reason:name, points:deductPts, type:'deduct', date:todayStr()};
-  db.bonusLogs.push(logEntry);
-  sb.from('children').update({points:c.points}).eq('id',selectedChild);
-  sb.from('bonus_logs').insert(logEntry).select().single().then(function(r){
-    if(r.data){ var idx=db.bonusLogs.indexOf(logEntry); if(idx>-1) db.bonusLogs[idx]=r.data; }
-  });
+  if(!name){toast('اكتب سبب الخصم أولًا');return;}
+  el.value='';
+  adjustPtsLocal(selectedChild,-deductPts);
+  showPenalty(selectedChild,name,deductPts);
+  mutate('adjust_points',{p_child:selectedChild,p_points:-deductPts,p_reason:name});
 }
 
-async function grantBonusPoints(){
+function grantBonusPoints(){
+  const el=document.getElementById('bonusTaskName'),name=el.value.trim();
   if(!selectedChild) return;
-  var name = document.getElementById('bonusTaskName').value.trim();
-  if(!name){ alert('اكتب اسم الإنجاز أولاً'); return; }
-  var c = db.children.find(function(x){ return x.id===selectedChild; });
-  if(!c) return;
-  adjustPtsLocal(selectedChild, bonusPts);
-  document.getElementById('bonusTaskName').value = '';
-  showCelebration(selectedChild, name, bonusPts, '⭐');
-  renderLeaderboard();
-  renderChildChips();
-  var logEntry = {family_id:session.familyId, child_id:selectedChild, reason:name, points:bonusPts, type:'grant', date:todayStr()};
-  db.bonusLogs.push(logEntry);
-  // Save in background
-  sb.from('children').update({points:c.points}).eq('id',selectedChild);
-  sb.from('bonus_logs').insert(logEntry).select().single().then(function(r){
-    if(r.data){ var idx=db.bonusLogs.indexOf(logEntry); if(idx>-1) db.bonusLogs[idx]=r.data; }
-  });
+  if(!name){toast('اكتب اسم الإنجاز أولًا');return;}
+  el.value='';
+  adjustPtsLocal(selectedChild,bonusPts);
+  showCelebration(selectedChild,name,bonusPts,'⭐');
+  mutate('adjust_points',{p_child:selectedChild,p_points:bonusPts,p_reason:name});
 }
 
 // ===== UTILS =====
@@ -1608,6 +1633,7 @@ function showPage(name,btn){
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('page-'+name).classList.add('active');
   btn.classList.add('active');
+  scrollTo(0,0);
   if(name==='leaderboard') renderLeaderboard();
   if(name==='tasks'){
     renderChildChips();renderTaskList();renderPenaltyList();buildDaySelector();
@@ -1631,17 +1657,9 @@ async function resetWeek(){
 }
 async function confirmResetWeek(){
   document.getElementById('weekWinOverlay').classList.remove('show');
-  showLoading('جاري إعادة التعيين...');
-  const fid=session.familyId;
-  await Promise.all([
-    sb.from('progress').delete().eq('family_id',fid),
-    sb.from('penalty_logs').delete().eq('family_id',fid),
-    sb.from('team_progress').delete().eq('family_id',fid),
-    ...db.children.map(c=>sb.from('children').update({points:0}).eq('id',c.id))
-  ]);
-  await loadFamilyData();
+  showLoading('جاري بدء الأسبوع...');
+  await mutate('new_week',{});
   hideLoading();
-  renderAll();
 }
 
 init();
