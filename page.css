@@ -1,0 +1,12 @@
+*{box-sizing:border-box;margin:0;}
+body{background:#FBF3E4;color:#1D2B4F;font:400 18px/1.8 Tajawal,Tahoma,sans-serif;padding:calc(24px + env(safe-area-inset-top,0px)) 20px 48px;}
+main{max-width:640px;margin:0 auto;display:grid;gap:14px;}
+h1,h2{font-family:'Baloo Bhaijaan 2',Tajawal,sans-serif;font-weight:800;line-height:1.3;}
+h1{font-size:32px;}h2{font-size:22px;margin-top:12px;}
+ul{padding-inline-start:22px;display:grid;gap:6px;}
+a{color:#0A5C5B;}
+form{display:grid;gap:10px;}
+input{font:inherit;min-height:52px;border:1px solid #CFC6B4;border-radius:16px;padding:0 14px;background:#fff;color:inherit;width:100%;}
+button{font:inherit;font-weight:700;min-height:52px;border:0;border-radius:16px;background:#B23A5B;color:#fff;}
+button:disabled{opacity:.6;}
+#msg{font-weight:700;min-height:32px;}

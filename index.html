@@ -10,9 +10,8 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="البطل الأسبوعي">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="config.js"></script>
 <style>
 :root{
   --teal:#0E7C7B;--teal-ink:#0A5F5E;--teal-soft:#D8EFEA;
@@ -239,6 +238,11 @@ details.panel>.form{padding-top:10px;}
 #pinInput{text-align:center;font-size:28px;letter-spacing:12px;}
 #pinInput::placeholder{font-size:16px;letter-spacing:0;}
 #pinModal{z-index:950;}
+#codeModal{z-index:1100;}
+#codeText{background:var(--sand);border-radius:16px;padding:16px 8px;text-align:center;font-size:24px;font-weight:800;letter-spacing:2px;user-select:all;-webkit-user-select:all;}
+#recCode:placeholder-shown{direction:rtl;}
+.legal{text-align:center;font-size:15px;color:var(--muted);}
+.legal a{color:var(--teal-ink);display:inline-block;padding:8px 2px;}
 
 /* النوافذ */
 .celebrate,.modal{position:fixed;inset:0;display:none;background:rgba(29,43,79,.72);padding:16px;}
@@ -337,6 +341,7 @@ window.addEventListener('unhandledrejection',function(e){
         <input class="fi" id="regPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="رمز الوالد، 4 أرقام لا يعرفها الأطفال" placeholder="رمز الوالد، 4 أرقام لا يعرفها الأطفال">
         <div class="err" id="regErr" role="alert"></div>
         <button class="btn btn-main" onclick="registerFamily()">إنشاء العائلة</button>
+        <p class="legal">يُنشئ الحساب أحد الوالدين. بإنشائه توافق على <a href="privacy.html">سياسة الخصوصية</a>.</p>
       </div>
     </div>
     <div id="loginForm" style="display:none">
@@ -350,6 +355,19 @@ window.addEventListener('unhandledrejection',function(e){
         <input class="fi" id="loginPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="رمز الوالد" placeholder="رمز الوالد">
         <div class="err" id="loginErr" role="alert"></div>
         <button class="btn btn-main" onclick="loginFamily()">دخول</button>
+        <button class="btn btn-line" onclick="showRecover(true)">نسيت كلمة المرور أو رمز الوالد</button>
+      </div>
+    </div>
+    <div id="recoverForm" style="display:none">
+      <div class="form">
+        <p>اكتب رمز الاستعادة الذي حفظته، ثم اختر كلمة مرور ورمزًا جديدين. تخرج بقية الأجهزة من الحساب.</p>
+        <input class="fi" id="recName" aria-label="اسم العائلة" placeholder="اسم العائلة">
+        <input class="fi" id="recCode" aria-label="رمز الاستعادة" placeholder="رمز الاستعادة" autocomplete="off" autocapitalize="characters" dir="ltr">
+        <input class="fi" id="recPassword" aria-label="كلمة المرور الجديدة" placeholder="كلمة المرور الجديدة" type="password">
+        <input class="fi" id="recPin" aria-label="رمز الوالد الجديد، 4 أرقام" placeholder="رمز الوالد الجديد، 4 أرقام" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+        <div class="err" id="recErr" role="alert"></div>
+        <button class="btn btn-main" onclick="recoverFamily()">استعادة الحساب</button>
+        <button class="btn btn-line" onclick="showRecover(false)">رجوع</button>
       </div>
     </div>
   </div>
@@ -443,6 +461,17 @@ window.addEventListener('unhandledrejection',function(e){
   </nav>
 </div>
 
+<!-- RECOVERY CODE -->
+<div class="modal" id="codeModal">
+  <div class="form">
+    <h2>رمز الاستعادة</h2>
+    <p>احفظه في مكان لا يصل إليه الأطفال. هو الطريقة الوحيدة لاستعادة الحساب إن نسيت كلمة المرور أو رمز الوالد، ولن يظهر مرة أخرى.</p>
+    <div id="codeText" dir="ltr"></div>
+    <button class="btn btn-soft" onclick="copyCode()">نسخ الرمز</button>
+    <button class="btn btn-main" onclick="closeCode()">حفظته</button>
+  </div>
+</div>
+
 <!-- PARENT PIN -->
 <div class="modal" id="pinModal">
   <form class="form" onsubmit="event.preventDefault();submitPin()">
@@ -460,7 +489,7 @@ window.addEventListener('unhandledrejection',function(e){
   <div class="hero small"><h1>أهلًا بعائلتكم!</h1><p>أضف أول مسافر إلى القافلة</p><svg aria-hidden="true"><use href="#ibex"></use></svg></div>
   <div class="sheet"><div class="form">
     <input type="file" id="photoUploadSetup" accept="image/*" style="display:none" onchange="handlePhotoUploadSetup(event)">
-    <input class="fi" id="childNameSetup" maxlength="40" aria-label="اسم الطفل" placeholder="اسم الطفل">
+    <input class="fi" id="childNameSetup" maxlength="40" aria-label="اسم الطفل أو لقبه" placeholder="اسم الطفل أو لقبه">
     <input class="fi" id="childAgeSetup" aria-label="العمر" placeholder="العمر (اختياري)" type="number" min="2" max="18">
     <div class="av-grid" id="avatarGridSetup"></div>
     <div id="uploadPreviewSetup" class="preview" style="display:none"><img id="uploadedImgSetup" alt="الصورة المختارة">تم رفع الصورة</div>
@@ -539,7 +568,7 @@ window.addEventListener('unhandledrejection',function(e){
     <div class="stack" id="childrenList"></div>
     <details class="panel"><summary><span class="ib"><svg class="i" aria-hidden="true"><use href="#i-smile"></use></svg></span>إضافة طفل<span class="plus"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary><div class="form">
       <input type="file" id="photoUpload" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
-      <input class="fi" id="childName" maxlength="40" aria-label="اسم الطفل" placeholder="اسم الطفل">
+      <input class="fi" id="childName" maxlength="40" aria-label="اسم الطفل أو لقبه" placeholder="اسم الطفل أو لقبه">
       <input class="fi" id="childAge" aria-label="العمر" placeholder="العمر (اختياري)" type="number" min="2" max="18">
       <div class="av-grid" id="avatarGrid"></div>
       <div id="uploadPreview" class="preview" style="display:none"><img id="uploadedImg" alt="الصورة المختارة">تم رفع الصورة</div>
@@ -576,7 +605,8 @@ window.addEventListener('unhandledrejection',function(e){
     <h2 class="sec">الأسبوع</h2>
     <button class="btn btn-main" onclick="resetWeek()">إعلان البطل وبدء أسبوع جديد</button>
     <h2 class="sec">الحساب</h2>
-    <button class="btn btn-soft" onclick="installApp()"><svg class="i" aria-hidden="true"><use href="#i-phone"></use></svg>تثبيت التطبيق على الجوال</button>
+    <button class="btn btn-soft" id="installBtn" onclick="installApp()"><svg class="i" aria-hidden="true"><use href="#i-phone"></use></svg>تثبيت التطبيق على الجوال</button>
+    <button class="btn btn-soft" onclick="newRecovery()"><svg class="i" aria-hidden="true"><use href="#i-lock"></use></svg>رمز استعادة جديد</button>
     <details class="panel"><summary><span class="ib t"><svg class="i" aria-hidden="true"><use href="#i-lock"></use></svg></span>تغيير رمز الوالد<span class="plus"><svg class="i" aria-hidden="true"><use href="#i-plus"></use></svg></span></summary><div class="form">
       <input class="fi" id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="الرمز الجديد، 4 أرقام" placeholder="الرمز الجديد، 4 أرقام">
       <button class="btn" onclick="changePin()">حفظ الرمز</button>
@@ -586,6 +616,7 @@ window.addEventListener('unhandledrejection',function(e){
       <input class="fi" id="delFamilyName" aria-label="اسم العائلة" placeholder="اسم العائلة">
       <button class="btn btn-red" onclick="deleteFamily()">حذف نهائي</button>
     </div></details>
+    <p class="legal"><a href="privacy.html">سياسة الخصوصية</a></p>
     <button class="btn btn-line red" onclick="confirmLogout()">تسجيل الخروج</button>
   </div>
 </div>
@@ -630,9 +661,9 @@ window.addEventListener('unhandledrejection',function(e){
 </script>
 <script>
 
-// من Supabase > Project Settings > API: رابط المشروع والمفتاح العلني (anon أو publishable) فقط
-const SUPA_URL = '';
-const SUPA_KEY = '';
+// القيم في config.js
+const SUPA_URL = BATAL.url;
+const SUPA_KEY = BATAL.key;
 const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
 
 
@@ -717,12 +748,13 @@ function caravanText(total,goal){
 function drawCaravan(id){
   const box=document.getElementById(id);
   const goal=familyGoal(),total=familyTotal(),p=Math.min(1,total/goal);
+  // لكل مشهد معرّفات تدرّج خاصة، وإلا اختفت ألوانه حين يُخفى المشهد الآخر
   // المتصدر يقود القافلة، وتظهر خمسة جمال على الأكثر
   const kids=[...db.children].sort((a,b)=>(b.points||0)-(a.points||0)).slice(0,5);
   const n=Math.max(1,kids.length);
   if(!box.querySelector('svg')||box.dataset.n!=n){
     box.dataset.n=n;
-    box.innerHTML=document.getElementById('sceneTpl').innerHTML+'<div class="say"><svg aria-hidden="true"><use href="#ibex"></use></svg><p></p></div>';
+    box.innerHTML=document.getElementById('sceneTpl').innerHTML.replace(/(id="|url\(#)(sky|sea)/g,'$1$2-'+id)+'<div class="say"><svg aria-hidden="true"><use href="#ibex"></use></svg><p></p></div>';
     let cams='';
     for(let i=n-1;i>=0;i--) cams+='<g class="cam" data-i="'+i+'"><use href="#camel" x="-26" y="-48" width="52" height="49"></use></g>';
     box.querySelector('.cams').innerHTML=cams;
@@ -783,8 +815,41 @@ async function registerFamily(){
   if(r.error){hideLoading();err.textContent=r.error;return;}
   session={token:r.data.token};
   await openSession();
+  showCode(r.data.recovery);
 }
 
+function showRecover(on){
+  document.getElementById('recoverForm').style.display=on?'':'none';
+  document.getElementById('loginForm').style.display=on?'none':'';
+}
+async function recoverFamily(){
+  const err=document.getElementById('recErr');
+  err.textContent='';
+  if(!fv('recName').trim()||!fv('recCode').trim()){err.textContent='أدخل اسم العائلة ورمز الاستعادة';return;}
+  showLoading('جاري التحقق...');
+  const r=await call('recover_family',{p_name:fv('recName').trim(),p_code:fv('recCode'),p_password:fv('recPassword'),p_pin:fv('recPin')});
+  if(r.error){hideLoading();err.textContent=r.error;return;}
+  session={token:r.data.token};
+  await openSession();
+  showCode(r.data.recovery);
+}
+async function newRecovery(){
+  if(!confirm('إنشاء رمز استعادة جديد؟ يتوقف الرمز السابق عن العمل.')) return;
+  const r=await call('new_recovery',{p_token:session.token});
+  if(r.error){toast(r.error);return;}
+  showCode(r.data.recovery);
+}
+function showCode(code){
+  document.getElementById('codeText').textContent=code;
+  document.getElementById('codeModal').classList.add('show');
+}
+function copyCode(){
+  navigator.clipboard.writeText(document.getElementById('codeText').textContent).then(()=>toast('نُسخ الرمز'),()=>toast('اضغط مطولًا على الرمز لنسخه'));
+}
+function closeCode(){
+  document.getElementById('codeModal').classList.remove('show');
+  document.getElementById('codeText').textContent='';
+}
 async function loginFamily(){
   const v=id=>document.getElementById(id).value,err=document.getElementById('loginErr');
   const name=v('loginFamilyName').trim(),pass=v('loginPassword');
@@ -1456,7 +1521,22 @@ function installApp(){
   if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){toast('التطبيق مثبّت على جهازك');return;}
   toast(/iphone|ipad|ipod/i.test(navigator.userAgent)?'في Safari: اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية»':'من قائمة المتصفح، اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»');
 }
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
+// داخل تطبيق المتجر: لا تثبيت ولا مخزن ويب، وزر الرجوع يغلق النافذة المفتوحة أولًا
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform());
+function goBack(){
+  const m=[...document.querySelectorAll('.modal.show')].filter(x=>x.id!=='codeModal').pop();
+  if(document.getElementById('codeModal').classList.contains('show')) return true;
+  if(m){m.classList.remove('show');return true;}
+  if(session&&session.role==='child'&&session.childId&&childTab!=='map'){showChildTab('map');return true;}
+  if(session&&session.role==='adult'&&!document.getElementById('page-leaderboard').classList.contains('active')){document.querySelector('#mainApp .nav-btn').click();return true;}
+  return false;
+}
+if(NATIVE){
+  document.getElementById('installBtn').style.display='none';
+  const app=Capacitor.Plugins.App;
+  if(app) app.addListener('backButton',()=>{if(!goBack()) app.exitApp();});
+}
+if(!NATIVE&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 // ===== CHILDREN MANAGEMENT =====
 function renderChildrenList(){

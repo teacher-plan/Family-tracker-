@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="page.css">
+<script src="config.js"></script>
+<title>حذف الحساب | البطل الأسبوعي</title>
+</head>
+<body><main>
+<h1>حذف حساب «البطل الأسبوعي»</h1>
+<p>يحذف هذا النموذج العائلة وكل بياناتها فورًا: الأطفال وصورهم، والمهام، والنقاط، والمكافآت. لا يمكن التراجع.</p>
+<form id="f">
+<input id="name" aria-label="اسم العائلة" placeholder="اسم العائلة" required>
+<input id="pass" type="password" aria-label="كلمة المرور" placeholder="كلمة المرور" required>
+<input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="رمز الوالد" placeholder="رمز الوالد، 4 أرقام" required>
+<button id="go">حذف الحساب نهائيًا</button>
+<p id="msg" role="alert"></p>
+</form>
+<h2>نسيت بيانات الدخول؟</h2>
+<p>استعد الحساب برمز الاستعادة من شاشة الدخول في التطبيق، ثم احذفه من هنا.</p>
+<p><a href="privacy.html">سياسة الخصوصية</a></p>
+<script>
+const el=id=>document.getElementById(id);
+async function rpc(fn,args){
+  const r=await fetch(BATAL.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:BATAL.key},body:JSON.stringify(args)});
+  const d=await r.json().catch(()=>null);
+  if(!r.ok) throw new Error('تعذّر الحذف، حاول مرة أخرى');
+  if(d&&d.error) throw new Error(d.error);
+  return d;
+}
+el('f').onsubmit=async e=>{
+  e.preventDefault();
+  if(!confirm('حذف العائلة وكل بياناتها نهائيًا؟')) return;
+  el('go').disabled=true;el('msg').textContent='جاري الحذف...';
+  let token;
+  try{
+    if(!BATAL.url) throw new Error('لم تُربط قاعدة البيانات بعد');
+    token=(await rpc('login_family',{p_name:el('name').value,p_password:el('pass').value})).token;
+    const s=await rpc('enter_parent',{p_token:token,p_pin:el('pin').value});
+    await rpc('delete_family',{p_token:token,p_name:s.family.name});
+    el('f').reset();el('msg').textContent='حُذف الحساب وكل بياناته.';
+  }catch(x){
+    if(token) rpc('logout_family',{p_token:token}).catch(()=>{});
+    el('msg').textContent=/[\u0600-\u06FF]/.test(x.message)?x.message:'لا يوجد اتصال، حاول مرة أخرى';
+  }
+  el('go').disabled=false;
+};
+</script>
+</main></body>
+</html>

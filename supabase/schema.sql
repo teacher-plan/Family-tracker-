@@ -21,6 +21,8 @@ create table batal.families(
   week_start timestamptz not null default now(),
   pass_fails int not null default 0, pass_lock timestamptz,
   pin_fails int not null default 0, pin_lock timestamptz,
+  recovery_hash bytea not null,
+  rec_fails int not null default 0, rec_lock timestamptz,
   created_at timestamptz not null default now()
 );
 create unique index families_name on batal.families(lower(name));
@@ -110,6 +112,20 @@ $$ select (now() at time zone 'Asia/Muscat')::date $$;
 create function batal.hash(p text) returns bytea language sql immutable set search_path='' as
 $$ select sha256(convert_to(coalesce(p,''),'UTF8')) $$;
 
+-- رمز استعادة عشوائي (60 بت) بحروف لا تلتبس قراءتها
+create function batal.new_code() returns text language plpgsql volatile set search_path='' as $$
+declare b bytea:=extensions.gen_random_bytes(12); r text:='';
+begin
+  for i in 0..11 loop
+    r:=r||substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789',(get_byte(b,i)%32)+1,1);
+    if i in(3,7) then r:=r||'-'; end if;
+  end loop;
+  return r;
+end $$;
+
+create function batal.code_hash(p text) returns bytea language sql immutable set search_path='' as
+$$ select batal.hash(upper(regexp_replace(coalesce(p,''),'[^A-Za-z0-9]','','g'))) $$;
+
 -- يرجع الجلسة أو يوقف التنفيذ. p_parent: العملية للوالد فقط
 create function batal.auth(p_token text,p_parent boolean) returns batal.sessions
 language plpgsql security definer set search_path='' as $$
@@ -154,13 +170,13 @@ $$;
 -- ===== الدوال العامة: الدخول =====
 create function public.register_family(p_name text,p_password text,p_pin text) returns jsonb
 language plpgsql security definer set search_path='' as $$
-declare fid uuid; t text:=encode(extensions.gen_random_bytes(32),'hex'); n text:=regexp_replace(btrim(coalesce(p_name,'')),'\s+',' ','g');
+declare fid uuid; t text:=encode(extensions.gen_random_bytes(32),'hex'); code text:=batal.new_code(); n text:=regexp_replace(btrim(coalesce(p_name,'')),'\s+',' ','g');
 begin
   if char_length(n) not between 2 and 60 then return jsonb_build_object('error','أدخل اسم العائلة'); end if;
   if char_length(coalesce(p_password,'')) not between 6 and 72 then return jsonb_build_object('error','كلمة المرور 6 أحرف على الأقل'); end if;
   if coalesce(p_pin,'') !~ '^[0-9]{4}$' then return jsonb_build_object('error','رمز الوالد 4 أرقام'); end if;
-  insert into batal.families(name,password_hash,pin_hash)
-    values(n,extensions.crypt(p_password,extensions.gen_salt('bf',8)),extensions.crypt(p_pin,extensions.gen_salt('bf',8)))
+  insert into batal.families(name,password_hash,pin_hash,recovery_hash)
+    values(n,extensions.crypt(p_password,extensions.gen_salt('bf',8)),extensions.crypt(p_pin,extensions.gen_salt('bf',8)),batal.code_hash(code))
     on conflict do nothing returning id into fid;
   if fid is null then return jsonb_build_object('error','هذا الاسم مستخدم، جرّب اسمًا آخر'); end if;
   insert into batal.sessions(token_hash,family_id,role) values(batal.hash(t),fid,'parent');
@@ -171,7 +187,29 @@ begin
     (fid,'team','🧹','ترتيب غرفة الجلوس',10,null),
     (fid,'penalty','📱','تجاوز وقت الشاشة',5,null),(fid,'penalty','🗣️','رفع الصوت',5,null),
     (fid,'reward','🎮','نصف ساعة لعب إضافية',50,null),(fid,'reward','🍽️','أختار عشاء الليلة',100,null),(fid,'reward','📚','كتاب قصص جديد',250,null);
-  return jsonb_build_object('token',t);
+  return jsonb_build_object('token',t,'recovery',code);
+end $$;
+
+-- نسيان كلمة المرور أو رمز الوالد: رمز الاستعادة يغيّرهما معًا، ويُستبدل بعد استعماله
+create function public.recover_family(p_name text,p_code text,p_password text,p_pin text) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare f batal.families; t text:=encode(extensions.gen_random_bytes(32),'hex'); code text:=batal.new_code();
+begin
+  if char_length(coalesce(p_password,'')) not between 6 and 72 then return jsonb_build_object('error','كلمة المرور 6 أحرف على الأقل'); end if;
+  if coalesce(p_pin,'') !~ '^[0-9]{4}$' then return jsonb_build_object('error','رمز الوالد 4 أرقام'); end if;
+  select * into f from batal.families where lower(name)=lower(regexp_replace(btrim(coalesce(p_name,'')),'\s+',' ','g')) for update;
+  if f.id is null then return jsonb_build_object('error','اسم العائلة أو رمز الاستعادة غير صحيح'); end if;
+  if f.rec_lock>now() then return jsonb_build_object('error','محاولات كثيرة، جرّب بعد 10 دقائق'); end if;
+  if f.recovery_hash<>batal.code_hash(p_code) then
+    update batal.families set rec_fails=case when rec_fails>=9 then 0 else rec_fails+1 end,
+      rec_lock=case when rec_fails>=9 then now()+interval '10 minutes' end where id=f.id;
+    return jsonb_build_object('error','اسم العائلة أو رمز الاستعادة غير صحيح');
+  end if;
+  update batal.families set password_hash=extensions.crypt(p_password,extensions.gen_salt('bf',8)),pin_hash=extensions.crypt(p_pin,extensions.gen_salt('bf',8)),
+    recovery_hash=batal.code_hash(code),pass_fails=0,pass_lock=null,pin_fails=0,pin_lock=null,rec_fails=0,rec_lock=null where id=f.id;
+  delete from batal.sessions where family_id=f.id; -- خروج كل الأجهزة
+  insert into batal.sessions(token_hash,family_id,role) values(batal.hash(t),f.id,'parent');
+  return jsonb_build_object('token',t,'recovery',code);
 end $$;
 
 -- الدخول بكلمة المرور يفتح جلسة طفل، ورمز الوالد يرفعها إلى جلسة والد
@@ -235,6 +273,14 @@ begin
   if coalesce(p_pin,'') !~ '^[0-9]{4}$' then return jsonb_build_object('error','رمز الوالد 4 أرقام'); end if;
   update batal.families set pin_hash=extensions.crypt(p_pin,extensions.gen_salt('bf',8)),pin_fails=0,pin_lock=null where id=s.family_id;
   return batal.state(s);
+end $$;
+
+create function public.new_recovery(p_token text) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare s batal.sessions:=batal.auth(p_token,true); code text:=batal.new_code();
+begin
+  update batal.families set recovery_hash=batal.code_hash(code),rec_fails=0,rec_lock=null where id=s.family_id;
+  return jsonb_build_object('recovery',code);
 end $$;
 
 create function public.delete_family(p_token text,p_name text) returns jsonb
@@ -371,7 +417,7 @@ revoke all on all tables in schema batal from public;
 revoke all on all functions in schema batal from public;
 do $$ declare r record; begin
   for r in select p.oid::regprocedure f from pg_proc p where p.pronamespace='public'::regnamespace and p.proname in
-   ('register_family','login_family','enter_parent','enter_child','get_state','logout_family','set_pin','delete_family','add_child','delete_child','set_goal','add_item','remove_item','set_mark','adjust_points','resolve_reward','new_week','claim_task','request_reward')
+   ('register_family','recover_family','new_recovery','login_family','enter_parent','enter_child','get_state','logout_family','set_pin','delete_family','add_child','delete_child','set_goal','add_item','remove_item','set_mark','adjust_points','resolve_reward','new_week','claim_task','request_reward')
   loop execute format('revoke all on function %s from public',r.f); execute format('grant execute on function %s to anon,authenticated',r.f); end loop;
 end $$;
 
