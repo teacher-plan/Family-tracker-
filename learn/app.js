@@ -1,7 +1,15 @@
 const $=id=>document.getElementById(id);
 const pic=k=>`<img src="img/${k}.webp" width="320" height="320" alt="">`;
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
-function view(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));hush();clearTimeout(timer);if(stage) stage[id==='lesson'?'start':'stop']();scrollTo(0,0);}
+// داخل البرنامج: الإنجاز والنقاط من حساب الطفل. وعند فتح الصفحة وحدها: تجربة بلا نقاط
+let APP=null;try{if(parent!==window&&parent.learnDone) APP=parent;}catch(e){}
+if(APP) document.documentElement.classList.add('in');
+let save={done:{},pts:{}},paused=false;const seen={};
+const shown=()=>document.querySelector('.view.on').id;
+window.learnState=s=>{save=s;document.documentElement.style.setProperty('--pt',s.top);document.querySelectorAll('[data-chip]').forEach(c=>{const k=c.dataset.chip,d=!!s.done[k];c.textContent=d?'أتممته':s.pts[k]+' نقطة';c.classList.toggle('done',d);});if(paused){paused=false;APP.learnFull(shown()!=='home');if(stage&&shown()==='lesson') stage.start();}};
+window.learnBack=()=>{if(shown()==='home') return false;setAuto(false);view('home');return true;};
+window.learnPause=()=>{paused=true;setAuto(false);hush();if(stage) stage.stop();};
+function view(id){if(APP) APP.learnFull(id!=='home');document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));hush();clearTimeout(timer);if(stage) stage[id==='lesson'?'start':'stop']();scrollTo(0,0);}
 let ac;function beep(list){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();let t=ac.currentTime;list.forEach(([f,d])=>{const o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.1,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.7;});}catch(e){}}
 // ===== الصوت: مشغّل واحد يفتحه أول ضغط، ويلوّن الكلمة لحظة نطقها =====
 const au=new Audio();au.preload='auto';
@@ -51,6 +59,7 @@ function line([c,label,n],k){
 const all=x=>[...(x.mv?[[x.mv,'أقول وأنا أتحرك']]:[]),...x.say];
 const els=k=>[...document.querySelectorAll(`.ln[data-k="${k}"] i`)];
 function step(n,back){
+  if(n===STEPS.length-1) seen[kind]=true;
   const x=STEPS[i=n];hush();clearTimeout(timer);
   $('dots').innerHTML=STEPS.map((_,k)=>`<i class="${k<=n?'on':''}"></i>`).join('');
   $('ttl').textContent=x.t;$('do').textContent=x.d;$('say').scrollTop=0;mark.p=null;
@@ -88,10 +97,20 @@ async function phrase(p){setAuto(false);hush();const k=+p.dataset.c,a=+p.dataset
   await clip(c,els(k),a?Math.max(0,(W[a][1]+W[a-1][2])/2):0,z<W.length-1?(W[z][2]+W[z+1][1])/2:0);if(my===tok){playing=false;btn();}}
 $('words').onclick=e=>{const p=e.target.closest('.ph');if(p) phrase(p);};
 $('words').onkeydown=e=>{const p=e.target.closest('.ph');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();phrase(p);}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){setAuto(false);hush();if(stage) stage.stop();}else if(stage&&$('lesson').classList.contains('on')) stage.start();});
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{pickLesson(b.dataset.go);setAuto(false);$('lesson').classList.add('on');build();if(kind==='salah') stage.reset('stand');view('lesson');if(stage.snap) stage.snap();step(0);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){setAuto(false);hush();if(stage) stage.stop();}else if(stage&&!paused&&$('lesson').classList.contains('on')) stage.start();});
+function open3d(k){pickLesson(k);setAuto(false);$('lesson').classList.add('on');build();if(kind==='salah') stage.reset('stand');view('lesson');if(stage.snap) stage.snap();step(0);}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>open3d(b.dataset.go));
 document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{pickLesson(b.dataset.play);view('game');game();});
 document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){setAuto(false);view('home');}});
+// ===== النقاط: بعد إتمام الدرس ثم ترتيب خطواته، مرة واحدة =====
+async function award(){
+  if(!APP||save.done[kind]) return;
+  const m=$('msg'),k=kind,b=(t,f)=>{const x=document.createElement('button');x.className='btn';x.textContent=t;x.onclick=f;m.append(x);};
+  if(!seen[k]){m.textContent=L0.done+' شاهد الدرس كاملًا مع الجد، ثم رتّب الخطوات لتكسب نقاطه.';b('إلى الدرس',()=>open3d(k));return;}
+  m.textContent='لحظة، نحفظ نقاطك...';const p=save.pts[k],r=await APP.learnDone(k);if(kind!==k||shown()!=='game') return;
+  if(r){save.done[k]=1;m.textContent=L0.done+` كسبت ${p} نقطة!`;beep([[523,.12],[659,.12],[784,.12],[1046,.3]]);}
+  else{m.textContent='لم تُحفظ النقاط بعد. تحقق من الاتصال، ثم حاول مرة أخرى.';b('حاول مرة أخرى',award);}
+}
 // ===== رتّب =====
 function game(){
   let k=0;$('msg').textContent='اضغط ما تفعله أولًا.';
@@ -101,9 +120,10 @@ function game(){
   document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{
     if(+b.dataset.n===k){
       const s=$('slots').children[k];s.className='ok';s.innerHTML=pic(ORDER[k][0]);b.disabled=true;k++;beep([[523,.12],[659,.14]]);
-      $('msg').textContent=k<ORDER.length?'صحيح! وماذا بعدها؟':L0.done;
+      $('msg').textContent=k<ORDER.length?'صحيح! وماذا بعدها؟':L0.done;if(k===ORDER.length) award();
       if(k===ORDER.length){$('pick').innerHTML='';const r=document.createElement('button');r.className='btn';r.textContent='العب مرة أخرى';r.style.gridColumn='1/-1';r.onclick=game;$('pick').append(r);}
     }else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');beep([[240,.18]]);$('msg').textContent='قريب! تذكّر ماذا فعل الجد.';}
   });
 }
 btn();
+if(APP) APP.learnReady();

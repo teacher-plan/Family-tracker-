@@ -7,6 +7,6 @@ self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   const mine=u.origin===location.origin;
   if(e.request.method!=='GET'||!mine) return;
-  const save=r=>{if(r.ok){const c=r.clone();e.waitUntil(caches.open(CACHE).then(k=>k.put(e.request,c)));}return r;};
+  const save=r=>{if(r.status===200){const c=r.clone();e.waitUntil(caches.open(CACHE).then(k=>k.put(e.request,c)));}return r;};
   e.respondWith(fetch(e.request).then(save).catch(()=>caches.match(e.request).then(h=>h||(e.request.mode==='navigate'?caches.match('./'):Response.error()))));
 });
