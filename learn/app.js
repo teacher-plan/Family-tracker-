@@ -22,16 +22,22 @@ function clip(name,els,from=0,to=0){
   });
 }
 const wait=ms=>{const my=tok;return new Promise(ok=>setTimeout(()=>{if(my===tok) ok();},ms));};
-// ===== المسرح =====
-let stage=null,timer=0,i=0,auto=false,slow=false;
+// ===== المسرح: واحد لكل درس =====
+let L0=LESSONS.wudu,STEPS=L0.steps,ORDER=L0.order,kind='wudu';
+function pickLesson(k){kind=k;L0=LESSONS[k];STEPS=L0.steps;ORDER=L0.order;}
+const stages={};let stage=null,timer=0,i=0,auto=false,slow=false;
 function build(){
-  if(stage) return;
-  try{stage=window.THREE&&Stage3D.make($('stage'));}catch(e){stage=null;}
-  if(stage){stage.view('angle');stage.snap();stage.ontouch=()=>$('hint').classList.add('off');stage.onfree=()=>vw(null);vw('angle');return;}
-  // جهاز لا يعرض ثلاثي الأبعاد: صورة لكل وضعية
-  $('views').hidden=true;$('views').style.display='none';$('hint').remove();const im=new Image();im.alt='';$('stage').append(im);
-  const set=p=>{im.src='img/'+p+'.webp';im.style.objectFit='contain';};
-  stage={start(){},stop(){},salam(){},view(){},reset:set,go(p,s,cb){set(p);if(cb) setTimeout(cb,600);}};
+  const old=stage;stage=stages[kind];if(old&&old!==stage){old.stop();old.box.hidden=true;}
+  if(stage){stage.box.hidden=false;return;}
+  const box=document.createElement('div');box.className='box';$('stage').prepend(box);
+  try{stage=window.THREE&&Stage3D.make(box,kind);}catch(e){stage=null;}
+  if(stage){stage.view('angle');stage.snap();stage.ontouch=()=>$('hint').classList.add('off');stage.onfree=()=>vw(null);}
+  else{ // جهاز لا يعرض ثلاثي الأبعاد: صورة لكل وضعية
+    $('views').hidden=true;$('views').style.display='none';$('hint').hidden=true;box.replaceChildren();const im=new Image();im.alt='';box.append(im);
+    const set=p=>{im.src='img/'+p+'.webp';},A={mouth:'w-mouth',nose:'w-nose',face:'w-face',armR:'w-arm',armL:'w-arm',head:'w-head',ears:'w-ears',footR:'w-foot',footL:'w-foot',hands:'w-hands',rest:'w-rest'};
+    stage={start(){},stop(){},salam(){},view(){},snap(){},reset:set,go(p,s,cb){set(p);if(cb) setTimeout(cb,600);},act(a,n,s,rep,cb){set(A[a]);let k=0;const f=()=>{if(++k<=n){rep(k);setTimeout(f,900);}else cb();};setTimeout(f,900);}};
+  }
+  stage.box=box;stages[kind]=stage;
 }
 function vw(v){document.querySelectorAll('[data-v]').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-pressed',b.dataset.v===v);});}
 // ===== الخطوة: حركة مع تكبيرها، ثم ما يقال فيها =====
@@ -48,33 +54,34 @@ function step(n,back){
   const x=STEPS[i=n];hush();clearTimeout(timer);
   $('dots').innerHTML=STEPS.map((_,k)=>`<i class="${k<=n?'on':''}"></i>`).join('');
   $('ttl').textContent=x.t;$('do').textContent=x.d;$('say').scrollTop=0;mark.p=null;
-  $('words').innerHTML=all(x).map(line).join('')+(x.note?`<small style="margin-top:8px">${x.note}</small>`:'');
+  $('words').innerHTML=(x.n?`<small>أكرّرها 3 مرات</small><div class="beads rep">${[1,2,3].map(k=>`<span>${k}</span>`).join('')}</div>`:'')+all(x).map(line).join('')+(x.note?`<small style="margin-top:8px">${x.note}</small>`:'');
   $('pv').style.visibility=n?'':'hidden';$('nx').textContent=n===STEPS.length-1?'أنهيت':'التالي';
-  $('pl').style.display=all(x).length?'':'none';$('re').disabled=!x.mv&&!x.turn;$('re').style.opacity=$('re').disabled?.45:1;
+  $('pl').style.display=all(x).length?'':'none';$('re').disabled=!x.mv&&!x.turn&&!(x.act&&x.act!=='rest');$('re').style.opacity=$('re').disabled?.45:1;
   run(!back);
 }
 async function run(move){
   hush();const x=STEPS[i],my=tok,L=all(x);playing=L.length>0;btn();
   document.querySelectorAll('.beads span').forEach(b=>b.classList.remove('on'));
   let k=0,ok=true;
-  const moved=new Promise(r=>stage.go(x.pose,slow?.5:1,r));
+  const bd=[...document.querySelectorAll('.rep span')],moved=new Promise(r=>x.act?stage.act(x.act,x.n||1,slow?.5:1,n=>{if(my===tok&&bd[n-1]) bd[n-1].classList.add('on');},r):stage.go(x.pose,slow?.5:1,r));
   if(x.mv){if(move){ok=await clip(x.mv,els(0));}k=1;}
-  await moved;if(my!==tok) return;
+  if(!x.act||x.after) await moved;else await wait(700);if(my!==tok) return;
   if(L.length>k||x.mv) await wait(350);else await wait(auto?2600:300);
   for(;k<L.length&&ok;k++){
-    const n=L[k][2]||1,bd=$('words').querySelectorAll('.beads span');
+    const n=L[k][2]||1,bd=$('words').querySelectorAll('.beads:not(.rep) span');
     for(let r=0;r<n&&ok;r++){if(x.turn) stage.salam(1.25,3.4);ok=await clip(L[k][0],els(k));if(n>1&&bd[r]) bd[r].classList.add('on');await wait(n>1?450:250);}
   }
+  if(x.act&&ok) await moved;if(my!==tok) return;
   playing=false;btn();
   if(auto&&ok){await wait(x.turn?2200:1100);if(i<STEPS.length-1) step(i+1);else setAuto(false);}
 }
-function setAuto(v){auto=v;$('auto').classList.toggle('on',v);$('auto').setAttribute('aria-pressed',v);$('auto').textContent=v?'أوقف العرض':'الصلاة كاملة';}
+function setAuto(v){auto=v;$('auto').classList.toggle('on',v);$('auto').setAttribute('aria-pressed',v);$('auto').textContent=v?'أوقف العرض':L0.name;}
 $('nx').onclick=()=>{if(i<STEPS.length-1) step(i+1);else{setAuto(false);view('game');game();}};
 $('pv').onclick=()=>{setAuto(false);step(i-1,true);};
 $('pl').onclick=()=>{if(playing){setAuto(false);hush();}else run(true);};
-$('re').onclick=()=>{const p=i?STEPS[i-1].pose:'stand';if(!STEPS[i].turn) stage.reset(p);run(true);};
-$('slow').onclick=()=>{slow=!slow;$('slow').classList.toggle('on',slow);$('slow').setAttribute('aria-pressed',slow);if(STEPS[i].mv) $('re').onclick();};
-$('auto').onclick=()=>{if(auto){setAuto(false);hush();return;}setAuto(true);if(i===STEPS.length-1){stage.go('stand',1);step(0);}else run(true);};
+$('re').onclick=()=>{if(STEPS[i].act) return run(true);const p=i?STEPS[i-1].pose:'stand';if(!STEPS[i].turn) stage.reset(p);run(true);};
+$('slow').onclick=()=>{slow=!slow;$('slow').classList.toggle('on',slow);$('slow').setAttribute('aria-pressed',slow);if(STEPS[i].mv||(STEPS[i].act&&STEPS[i].act!=='rest')) $('re').onclick();};
+$('auto').onclick=()=>{if(auto){setAuto(false);hush();return;}setAuto(true);if(i===STEPS.length-1){if(kind==='salah') stage.go('stand',1);step(0);}else run(true);};
 $('views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b) return;vw(b.dataset.v);stage.view(b.dataset.v);$('hint').classList.add('off');};
 // الضغط على جملة يعيدها وحدها
 async function phrase(p){setAuto(false);hush();const k=+p.dataset.c,a=+p.dataset.a,c=all(STEPS[i])[k][0],W=CLIPS[c],z=a+p.querySelectorAll('i').length-1;playing=true;btn();const my=tok;
@@ -82,8 +89,8 @@ async function phrase(p){setAuto(false);hush();const k=+p.dataset.c,a=+p.dataset
 $('words').onclick=e=>{const p=e.target.closest('.ph');if(p) phrase(p);};
 $('words').onkeydown=e=>{const p=e.target.closest('.ph');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();phrase(p);}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){setAuto(false);hush();if(stage) stage.stop();}else if(stage&&$('lesson').classList.contains('on')) stage.start();});
-$('go').onclick=()=>{$('lesson').classList.add('on');build();stage.reset('stand');view('lesson');step(0);};
-$('play').onclick=()=>{view('game');game();};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{pickLesson(b.dataset.go);setAuto(false);$('lesson').classList.add('on');build();if(kind==='salah') stage.reset('stand');view('lesson');if(stage.snap) stage.snap();step(0);});
+document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{pickLesson(b.dataset.play);view('game');game();});
 document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){setAuto(false);view('home');}});
 // ===== رتّب =====
 function game(){
@@ -94,7 +101,7 @@ function game(){
   document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{
     if(+b.dataset.n===k){
       const s=$('slots').children[k];s.className='ok';s.innerHTML=pic(ORDER[k][0]);b.disabled=true;k++;beep([[523,.12],[659,.14]]);
-      $('msg').textContent=k<ORDER.length?'صحيح! وماذا بعدها؟':'أحسنت! هذه ركعة كاملة.';
+      $('msg').textContent=k<ORDER.length?'صحيح! وماذا بعدها؟':L0.done;
       if(k===ORDER.length){$('pick').innerHTML='';const r=document.createElement('button');r.className='btn';r.textContent='العب مرة أخرى';r.style.gridColumn='1/-1';r.onclick=game;$('pick').append(r);}
     }else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');beep([[240,.18]]);$('msg').textContent='قريب! تذكّر ماذا فعل الجد.';}
   });
