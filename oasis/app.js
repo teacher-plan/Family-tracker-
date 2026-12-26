@@ -22,7 +22,7 @@ function hub(){
   $('pts').textContent=(APP?'رصيدك: ':'نقاطك: ')+save.pts;
   $('gDone').textContent=save.done.box?'العب من جديد':'العب';$('gDone').className=save.done.box?'done':'';
   $('books').innerHTML=STORIES.map((s,i)=>{const p=s.pages[s.cover];return `<button class="card" data-story="${i}">${ART.svg(ART.bg[p.bg]+p.art().replace(/<g class="tap"[^>]*>/g,'<g>'))}<div><h3>${s.title}</h3><span>${s.series}، ${s.mins} دقائق</span><b class="${save.done[s.id]?'done':''}">${save.done[s.id]?'قرأتها':'اقرأ'}</b></div></button>`;}).join('');
-  $('goals').innerHTML=STORIES.map(s=>`<li><b>${s.title}:</b> ${s.value}.</li>`).join('')+`<li><b>صندوق خالة سلمى:</b> ${OASIS[2].value}. لا تقول اللعبة ذلك للطفل، بل يكتشفه من نتائج اختياره.</li><li>لا تُحتسب القصة إلا بعد إجابة أسئلة الفهم كلها، ومن يخطئ يعود إلى صفحة الدليل.</li>`;
+  $('goals').innerHTML=STORIES.map(s=>`<li><b>${s.title}:</b> ${s.value}.</li>`).join('')+`<li><b>صندوق خالة سلمى:</b> ${OASIS.find(o=>o.id==='box').value}. لا تقول اللعبة ذلك للطفل، بل يكتشفه من نتائج اختياره.</li><li>لا تُحتسب القصة إلا بعد إجابة أسئلة الفهم كلها، ومن يخطئ يعود إلى صفحة الدليل.</li>`;
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-home]')){if(window.stopGame) stopGame();view('hub');}

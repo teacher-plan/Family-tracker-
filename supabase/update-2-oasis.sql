@@ -22,6 +22,7 @@ revoke all on batal.content,batal.content_done from public;
 
 insert into batal.content(id,title,points) values
   ('sneeze','قصة: الكيس الذي يعطس',10),
+  ('letter','قصة: الرسالة التي بلا اسم',10),
   ('sandals','قصة: لغز النعال المفقودة',10),
   ('box','مغامرة: صندوق خالة سلمى',15)
 on conflict(id) do update set title=excluded.title,points=excluded.points;
