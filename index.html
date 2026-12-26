@@ -238,6 +238,14 @@ details.panel>.form{padding-top:10px;}
 .prize .note{min-height:46px;display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--muted);}
 .appr-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .mini{min-height:44px;padding:0 14px;border-radius:14px;background:var(--teal-soft);color:var(--teal-ink);font-weight:700;font-size:15px;}
+.modal .form{max-height:100%;overflow-y:auto;}
+.sw{display:flex;align-items:center;gap:12px;background:var(--white);border-radius:20px;padding:12px 14px;cursor:pointer;}
+.sw input{width:26px;height:26px;accent-color:var(--teal);flex:none;}
+.fact{display:flex;align-items:center;gap:10px;font-weight:700;line-height:1.35;}
+.fact .ib{width:36px;height:36px;border-radius:12px;}
+.fact small{display:block;font-size:14px;font-weight:500;color:var(--muted);}
+.champ{display:flex;align-items:center;gap:12px;background:var(--navy);color:var(--white);border-radius:24px;padding:14px 16px;}
+.champ .sub{color:#D5DBEC;}
 .two{display:grid;grid-template-columns:2fr 1fr;gap:8px;}
 .toast{position:fixed;z-index:1200;bottom:calc(96px + env(safe-area-inset-bottom,0px));inset-inline:16px;max-width:448px;margin:0 auto;background:var(--navy);color:var(--white);border-radius:16px;padding:12px 16px;font-weight:700;text-align:center;display:none;}
 .toast.show{display:block;}
@@ -388,11 +396,12 @@ window.addEventListener('unhandledrejection',function(e){
 <!-- WEEKLY WINNER -->
 <div class="celebrate" id="weekWinOverlay">
   <div class="cel-box">
-    <div class="sub">بطل الأسبوع</div>
+    <div class="sub" id="wwHead"></div>
     <div class="av xl" id="wwAv"></div>
     <div class="cel-title" id="wwName"></div>
     <div id="wwPts"></div>
-    <button class="btn btn-main" onclick="confirmResetWeek()">ابدأ أسبوعًا جديدًا</button>
+    <button class="btn btn-main" id="wwGo"></button>
+    <button class="btn btn-line" id="wwBack" onclick="document.getElementById('weekWinOverlay').classList.remove('show')">ليس الآن</button>
   </div>
 </div>
 
@@ -438,6 +447,32 @@ window.addEventListener('unhandledrejection',function(e){
     <input class="fi" id="goalInput" maxlength="120" aria-label="هدف الأسبوع" placeholder="اكتب هدف هذا الأسبوع">
     <button class="btn btn-main" onclick="saveGoal()">حفظ الهدف</button>
     <button class="btn btn-line" onclick="document.getElementById('goalModal').classList.remove('show')">إلغاء</button>
+  </div>
+</div>
+
+<!-- EDIT MODALS -->
+<div class="modal" id="itemModal">
+  <div class="form" role="dialog" aria-labelledby="itemTitle">
+    <h2 id="itemTitle"></h2>
+    <input class="fi" id="itemName" maxlength="80" aria-label="الاسم" placeholder="الاسم">
+    <div class="picker" id="itemPicker"></div>
+    <div class="row2"><label class="sub">النقاط<input class="fi" id="itemPts" type="number" inputmode="numeric" min="1"></label>
+      <label class="sub" id="itemTimeBox">الوقت (اختياري)<input class="fi" id="itemTime" maxlength="40"></label>
+      <label class="sub" id="itemDayBox">اليوم<select class="fi" id="itemDay"></select></label></div>
+    <button class="btn btn-main" onclick="saveItem()">حفظ التعديل</button>
+    <div class="row2"><button class="btn btn-line" onclick="closeModal('itemModal')">إلغاء</button><button class="btn btn-line red" onclick="deleteEditedItem()">حذف</button></div>
+  </div>
+</div>
+<div class="modal" id="childModal">
+  <div class="form" role="dialog" aria-labelledby="childTitle">
+    <h2 id="childTitle"></h2>
+    <input type="file" id="editPhoto" accept="image/*" style="display:none">
+    <div class="row2"><label class="sub">الاسم أو اللقب<input class="fi" id="editName" maxlength="40"></label><label class="sub">العمر (اختياري)<input class="fi" id="editAge" type="number" inputmode="numeric" min="1" max="18"></label></div>
+    <div class="preview" id="editPreview"><img id="editImg" alt="صورة الطفل">الصورة الحالية</div>
+    <div class="av-grid" id="editAvatars" style="grid-template-columns:repeat(6,minmax(0,1fr))"></div>
+    <button class="btn btn-soft" onclick="document.getElementById('editPhoto').click()"><svg class="i" aria-hidden="true"><use href="#i-camera"></use></svg>اختيار صورة</button>
+    <button class="btn btn-main" onclick="saveChildEdit()">حفظ التعديل</button>
+    <div class="row2"><button class="btn btn-line" onclick="closeModal('childModal')">إلغاء</button><button class="btn btn-line red" onclick="closeModal('childModal');deleteChild(editChildId)">حذف الطفل</button></div>
   </div>
 </div>
 
@@ -530,9 +565,17 @@ window.addEventListener('unhandledrejection',function(e){
     <div id="chartWrap"><div class="scene" id="homeScene"></div><div class="goalbar" id="goalBar"></div></div>
     <h2 class="sec">أبطال هذا الأسبوع</h2>
     <div class="stack" id="rankList"></div>
+    <button class="goal" onclick="openReport()"><span class="ib t"><svg class="i" aria-hidden="true"><use href="#i-trophy"></use></svg></span><span class="grow"><span class="nm">تقرير الأسبوع</span><div class="sub">ما تحسّن، وما يحتاج متابعة، وأبطال الأسابيع السابقة</div></span></button>
     <h2 class="sec" id="todayTitle">اليوم</h2>
     <div class="stats" id="statsRow"></div>
     <div class="stack" id="oasisLog"></div>
+  </div>
+
+  <div class="page" id="page-report">
+    <div class="appr-head"><h2 class="sec">تقرير الأسبوع</h2><button class="mini" onclick="showPage('leaderboard',document.querySelector('#mainApp .nav-btn'))">رجوع</button></div>
+    <div class="strip" id="reportWeeks"></div>
+    <div class="stack" id="reportBody"></div>
+    <div class="stack" id="hallOfFame"></div>
   </div>
 
   <div class="page" id="page-tasks">
@@ -614,7 +657,8 @@ window.addEventListener('unhandledrejection',function(e){
       <button class="btn" onclick="addReward()">إضافة المكافأة</button>
     </div></details>
     <h2 class="sec">الأسبوع</h2>
-    <button class="btn btn-main" onclick="resetWeek()">إعلان البطل وبدء أسبوع جديد</button>
+    <label class="sw"><input type="checkbox" id="autoWeek" onchange="setAutoWeek(this.checked)"><span class="grow"><span class="nm">أسبوع جديد كل يوم أحد</span><div class="sub">يُعلَن البطل تلقائيًا، وتبدأ نقاط الأسبوع من الصفر. رصيد المكافآت لا يتغير.</div></span></label>
+    <button class="btn btn-main" id="manualWeek" onclick="resetWeek()">إعلان البطل وبدء أسبوع جديد</button>
     <h2 class="sec">الحساب</h2>
     <button class="btn btn-soft" id="installBtn" onclick="installApp()"><svg class="i" aria-hidden="true"><use href="#i-phone"></use></svg>تثبيت التطبيق على الجوال</button>
     <button class="btn btn-soft" onclick="newRecovery()"><svg class="i" aria-hidden="true"><use href="#i-lock"></use></svg>رمز استعادة جديد</button>
@@ -1092,7 +1136,7 @@ function applyState(d){
   localStorage.setItem('batal_session',JSON.stringify({token:session.token}));
   const kind=k=>d.items.filter(i=>i.kind===k);
   db={today:d.today,children:d.children,defaultTasks:kind('default'),customTasks:kind('custom'),defaultPenalties:kind('penalty'),teamTasks:kind('team'),rewards:kind('reward'),
-    bonusLogs:d.logs,requests:d.requests,oasis:d.oasis||[],claims:[],progress:{},penaltyLogs:{},teamProgress:{}};
+    bonusLogs:d.logs,requests:d.requests,oasis:d.oasis||[],week:d.week||null,claims:[],progress:{},penaltyLogs:{},teamProgress:{}};
   const items={};d.items.forEach(i=>items[i.id]=i);
   d.marks.forEach(m=>{
     const i=items[m.i],k=pKey(m.c,m.i,m.d);if(!i) return;
@@ -1108,6 +1152,7 @@ function applyState(d){
     const won=d.marks.find(m=>m.c===session.childId&&m.s==='done'&&items[m.i]&&before[pKey(m.c,m.i,m.d)]==='claimed');
     if(won) showCelebration(session.childId,items[won.i].name,items[won.i].points,items[won.i].icon);
   }
+  announceWeek();
 }
 let toastTimer;
 function toast(t){
@@ -1154,7 +1199,7 @@ function renderAll(){
   if(!db.children.find(c=>c.id===selectedChild)) selectedChild=db.children[0]?db.children[0].id:null;
   renderApprovals();renderLeaderboard();renderOasisLog();renderChildChips();updateGoalSection();renderTaskList();
   renderPenaltyList();renderChildrenList();renderDefaultTasks();
-  renderDefaultPenalties();renderRewards();renderTeamTasks();
+  renderDefaultPenalties();renderRewards();renderTeamTasks();renderWeekSetting();
 }
 
 // ===== طلبات تنتظر الوالد =====
@@ -1390,10 +1435,10 @@ function renderTeamTasks(){
     const n=db.children.filter(isDone).length,total=db.children.length;
     const card=document.createElement('div');
     card.className='panel';
-    card.innerHTML='<div class="team-head"><div class="ib '+(total&&n===total?'t':'')+'">'+emojiIcon(tt.icon)+'</div><div class="grow"><div class="nm">'+esc(tt.name)+'</div><div class="sub">'+ptsText(tt.points)+' لكل طفل</div></div><button class="round del" aria-label="حذف المهمة">'+ico('trash')+'</button></div>'
+    card.innerHTML='<div class="team-head"><div class="ib '+(total&&n===total?'t':'')+'">'+emojiIcon(tt.icon)+'</div><div class="grow"><div class="nm">'+esc(tt.name)+'</div><div class="sub">'+ptsText(tt.points)+' لكل طفل</div></div><button class="round edit" aria-label="تعديل '+esc(tt.name)+'">'+ico('pencil')+'</button></div>'
       +'<div class="members">'+db.children.map(c=>'<button class="mchip '+(isDone(c)?'on':'')+'" data-cid="'+c.id+'" aria-pressed="'+isDone(c)+'"><span class="av sm">'+getAvatarHtml(c)+'</span>'+esc(c.name)+(isDone(c)?ico('check'):'')+'</button>').join('')+'</div>'
       +'<div><div class="sub '+(total&&n===total?'good':'')+'">'+(total&&n===total?'أنجزها الجميع!':'شارك '+n+' من '+total)+'</div><div class="bar"><i style="width:'+(total?n/total*100:0)+'%"></i></div></div>';
-    card.querySelector('.del').onclick=()=>deleteTeamTask(tt.id);
+    card.querySelector('.edit').onclick=()=>openItem(tt);
     card.querySelectorAll('.mchip').forEach(chip=>{
       chip.onclick=()=>toggleTeamMember(tt.id,chip.dataset.cid,tt.points,tt.name,tt.icon);
     });
@@ -1427,8 +1472,6 @@ function removeItem(id){
 }
 function fv(id){return document.getElementById(id).value;}
 function addTeamTask(){addItem('team','teamTaskName',selTeamEmoji,fv('teamTaskPts'),null,fv('teamTaskDay'));}
-
-function deleteTeamTask(id){removeItem(id);}
 
 // ===== CHILD VIEW =====
 // ===== شاشة الطفل =====
@@ -1579,6 +1622,134 @@ async function deleteFamily(){
   clearSession();
 }
 
+// ===== تعديل البنود =====
+const closeModal=id=>document.getElementById(id).classList.remove('show');
+let editItem=null,editIcon='';
+const ITEM_TITLES={default:'تعديل المهمة',custom:'تعديل المهمة',team:'تعديل مهمة الفريق',penalty:'تعديل السلوك',reward:'تعديل المكافأة'};
+function openItem(t){
+  editItem=t;editIcon=t.icon;
+  document.getElementById('itemTitle').textContent=ITEM_TITLES[t.kind];
+  document.getElementById('itemName').value=t.name;
+  const pts=document.getElementById('itemPts');pts.value=t.points;pts.max=t.kind==='reward'?1000:30;
+  document.getElementById('itemTime').value=t.time_label||'';
+  document.getElementById('itemTimeBox').style.display=t.kind==='default'?'':'none';
+  const day=document.getElementById('itemDay');
+  day.innerHTML='<option value="all">كل يوم</option>'+DAYS.map((d,i)=>'<option value="'+i+'">'+d+'</option>').join('');day.value=t.day_of_week;
+  document.getElementById('itemDayBox').style.display=t.kind==='custom'||t.kind==='team'?'':'none';
+  // الرمز الحالي أولًا، حتى إن لم يكن ضمن القائمة
+  const bare=e=>e.replace(/\uFE0F/g,''),list=t.kind==='penalty'?PEN_EMOJIS:t.kind==='reward'?REWARD_EMOJIS:TASK_EMOJIS;
+  buildEmojiPicker('itemPicker',[t.icon,...list.filter(e=>bare(e)!==bare(t.icon))],v=>editIcon=v);
+  document.getElementById('itemModal').classList.add('show');
+}
+async function saveItem(){
+  const t=editItem,name=fv('itemName').trim(),p=parseInt(fv('itemPts')),max=t.kind==='reward'?1000:Math.max(30,t.points);
+  if(!name){document.getElementById('itemName').focus();return;}
+  if(!(p>=1&&p<=max)){toast('النقاط من 1 إلى '+max);return;}
+  if(await mutate('update_item',{p_item:t.id,p_icon:editIcon,p_name:name,p_points:p,p_time:fv('itemTime').trim()||null,p_day:fv('itemDay')})){closeModal('itemModal');toast('حُفظ التعديل');}
+}
+function deleteEditedItem(){closeModal('itemModal');removeItem(editItem.id);}
+
+// ===== تعديل الطفل =====
+let editChildId=null,editAvatar=0,editPhotoData=null; // editPhotoData: null بلا صورة، و'keep' الصورة الحالية، وغيرهما صورة جديدة
+function openChild(c){
+  editChildId=c.id;editAvatar=c.avatar_idx||0;editPhotoData=c.photo_url?'keep':null;
+  document.getElementById('childTitle').textContent='تعديل بيانات '+c.name;
+  document.getElementById('editName').value=c.name;document.getElementById('editAge').value=c.age||'';
+  document.getElementById('editPhoto').value='';
+  if(c.photo_url) document.getElementById('editImg').src=c.photo_url;
+  document.getElementById('editAvatars').innerHTML=AVATARS.map((svg,i)=>'<button class="av-item" aria-label="شخصية '+(i+1)+'">'+svg+'</button>').join('');
+  document.querySelectorAll('#editAvatars .av-item').forEach((b,i)=>b.onclick=()=>{editAvatar=i;editPhotoData=null;showEditPic();});
+  showEditPic();
+  document.getElementById('childModal').classList.add('show');
+}
+function showEditPic(){
+  document.getElementById('editPreview').style.display=editPhotoData?'':'none';
+  document.querySelectorAll('#editAvatars .av-item').forEach((b,i)=>b.classList.toggle('sel',!editPhotoData&&i===editAvatar%AVATARS.length));
+}
+document.getElementById('editPhoto').onchange=e=>{
+  const file=e.target.files[0];if(!file) return;
+  const r=new FileReader();
+  r.onload=()=>{editPhotoData=r.result;document.getElementById('editImg').src=r.result;showEditPic();};
+  r.readAsDataURL(file);
+};
+async function saveChildEdit(){
+  const name=fv('editName').trim(),age=parseInt(fv('editAge')),keep=editPhotoData==='keep';
+  if(!name){document.getElementById('editName').focus();return;}
+  if(fv('editAge')&&!(age>=1&&age<=18)){toast('العمر من 1 إلى 18');return;}
+  const photo=editPhotoData&&!keep?await resizePhoto(editPhotoData,160):null;
+  if(await mutate('update_child',{p_child:editChildId,p_name:name,p_age:age||null,p_avatar:editAvatar,p_photo:photo,p_keep_photo:keep})){closeModal('childModal');toast('حُفظ التعديل');}
+}
+
+// ===== نهاية الأسبوع وسجل الأبطال =====
+const WEEK_SEEN='batal_week_seen';
+let justReset=false; // أعلنه الوالد بيده الآن، فلا يتكرر الإعلان
+function champions(scores){const top=Math.max(0,...scores.map(s=>s.p));return top?scores.filter(s=>s.p===top).map(s=>db.children.find(c=>c.id===s.c)).filter(Boolean):[];}
+function names(list){return list.map(c=>c.name).join(' و');}
+// يُعلن بطل الأسبوع المنتهي مرة واحدة على كل جهاز
+function announceWeek(){
+  const w=db.week&&db.week.last;if(!w||!w.scores||localStorage.getItem(WEEK_SEEN)===w.id) return;
+  localStorage.setItem(WEEK_SEEN,w.id);
+  if(justReset){justReset=false;return;}
+  const best=champions(w.scores);if(!best.length) return;
+  showWinner(best,Math.max(...w.scores.map(s=>s.p)),true);
+}
+function showWinner(best,pts,over){
+  document.getElementById('wwHead').textContent=over?'بطل الأسبوع الماضي':'بطل الأسبوع';
+  document.getElementById('wwAv').innerHTML=getAvatarHtml(best[0]);
+  document.getElementById('wwName').textContent=names(best);
+  document.getElementById('wwPts').textContent=over?ptsText(pts)+'، وبدأ أسبوع جديد للجميع':ptsText(pts)+' هذا الأسبوع';
+  document.getElementById('wwGo').textContent=over?'إلى الأسبوع الجديد':'ابدأ أسبوعًا جديدًا';
+  document.getElementById('wwGo').onclick=over?()=>document.getElementById('weekWinOverlay').classList.remove('show'):confirmResetWeek;
+  document.getElementById('wwBack').style.display=over?'none':'';
+  document.getElementById('weekWinOverlay').classList.add('show');
+  launchConfetti();
+}
+function renderWeekSetting(){
+  const auto=!!(db.week&&db.week.auto);
+  document.getElementById('autoWeek').checked=auto;
+  document.getElementById('manualWeek').style.display=auto?'none':'';
+}
+async function setAutoWeek(on){await mutate('set_auto_week',{p_on:on});renderWeekSetting();}
+
+// ===== تقرير الأسبوع =====
+let report=[],reportAt=0;
+async function openReport(){
+  showPage('report',document.querySelector('#mainApp .nav-btn'));
+  const box=document.getElementById('reportBody');
+  box.innerHTML='<div class="sub">جاري إعداد التقرير...</div>';document.getElementById('reportWeeks').innerHTML='';
+  const r=await call('week_report',{p_token:session.token});
+  if(r.error){box.innerHTML='<div class="sub">'+esc(r.error)+'</div><button class="btn btn-soft" onclick="openReport()">حاول مرة أخرى</button>';return;}
+  report=r.data;
+  // في أول الأسبوع يكون الأسبوع الماضي أنفع للقراءة
+  showReport(report.length>1&&!report[0].kids.some(k=>k.points||k.items.length)?1:0);
+}
+const shortDay=d=>+d.slice(8)+'/'+ +d.slice(5,7);
+const times=n=>n===1?'مرة واحدة':n===2?'مرتين':n<11?n+' مرات':n+' مرة';
+function showReport(n){
+  reportAt=n;const w=report[n],prev=report[n+1];
+  const strip=document.getElementById('reportWeeks');
+  strip.innerHTML=report.map((x,i)=>'<button class="day-btn '+(i===n?'active':'')+'" onclick="showReport('+i+')">'+(i===0?'هذا الأسبوع':'من '+shortDay(x.from)+' إلى '+shortDay(x.to))+'</button>').join('');
+  const kid=id=>db.children.find(c=>c.id===id),kids=w.kids.filter(k=>kid(k.c));
+  const best=champions(kids.map(k=>({c:k.c,p:k.points}))),sum=l=>l.reduce((s,k)=>s+k.points,0);
+  let html=best.length?'<div class="champ"><span class="av lg">'+getAvatarHtml(best[0])+'</span><div class="grow"><div class="sub">'+(n?'بطل الأسبوع':'المتصدر حتى الآن')+'</div><div class="nm">'+esc(names(best))+'</div><div class="sub">جمعت العائلة '+ptsText(sum(kids))+'</div></div></div>':'';
+  const fact=(cls,icon,t,s)=>'<div class="fact"><span class="ib '+cls+'">'+icon+'</span><span class="grow">'+t+'<small>'+s+'</small></span></div>';
+  html+=kids.map(k=>{
+    const c=kid(k.c),tasks=k.items.filter(i=>i.kind!=='penalty'),pens=k.items.filter(i=>i.kind==='penalty'&&i.yes);
+    const done=tasks.reduce((s,i)=>s+i.yes,0),old=n&&prev?prev.kids.find(x=>x.c===k.c):null,up=old?k.points-old.points:0;
+    const good=tasks.filter(i=>i.yes).sort((a,b)=>b.yes-a.yes)[0],weak=tasks.filter(i=>i.no).sort((a,b)=>b.no-a.no)[0],pen=pens.sort((a,b)=>b.yes-a.yes)[0];
+    let f='';
+    if(up>0) f+=fact('t',ico('rocket'),'تحسّن بـ '+ptsText(up),'مقارنة بالأسبوع الذي قبله');
+    if(good) f+=fact('t',emojiIcon(good.icon),esc(good.name),'أكثر ما أنجزه، '+times(good.yes));
+    if(k.learned.length) f+=fact('t',ico('book'),k.learned.map(esc).join('، '),'أنهاها في الواحة والدروس');
+    if(weak) f+=fact('b',emojiIcon(weak.icon),esc(weak.name),'تحتاج متابعة، لم تُنجز '+times(weak.no));
+    if(pen) f+=fact('b',emojiIcon(pen.icon),esc(pen.name),'سلوك تكرر '+times(pen.yes));
+    return '<div class="panel"><div class="team-head"><span class="av">'+getAvatarHtml(c)+'</span><div class="grow"><div class="nm">'+esc(c.name)+'</div><div class="sub">'+(done?'أنجز '+(done===1?'مهمة واحدة':done===2?'مهمتين':done+(done<11?' مهام':' مهمة'))+' في '+(k.days===1?'يوم واحد':k.days===2?'يومين':k.days+' أيام'):'لم تُعتمد له مهام')+'</div></div><span class="num">'+k.points+'</span></div>'+f+'</div>';
+  }).join('');
+  document.getElementById('reportBody').innerHTML=html||emptyHtml('لا شيء في هذا الأسبوع بعد');
+  const past=report.slice(1).map((x,i)=>({x:x,i:i+1,b:champions(x.kids.map(k=>({c:k.c,p:k.points})))})).filter(o=>o.b.length);
+  document.getElementById('hallOfFame').innerHTML=past.length?'<h2 class="sec">أبطال الأسابيع السابقة</h2>'+past.map(o=>'<button class="rank" style="background:var(--white)" onclick="showReport('+o.i+');scrollTo(0,0)"><span class="av">'+getAvatarHtml(o.b[0])+'</span><span class="grow"><span class="nm">'+esc(names(o.b))+'</span><div class="sub">من '+shortDay(o.x.from)+' إلى '+shortDay(o.x.to)+'</div></span><span class="num">'+Math.max(...o.x.kids.map(k=>k.points))+'</span></button>').join(''):'';
+}
+
 // ===== التثبيت على الجوال =====
 let installEvent=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;});
@@ -1616,9 +1787,9 @@ function renderChildrenList(){
   db.children.forEach(c=>{
     const div=document.createElement('div');
     div.className='task';
-    div.innerHTML='<div class="av lg">'+getAvatarHtml(c)+'</div><div class="grow"><div class="nm">'+esc(c.name)+'</div><div class="sub">'+(c.age?'العمر '+esc(c.age)+'، ':'')+'الرصيد '+c.balance+'</div>'+(c.goal?'<div class="tags"><span class="tag">'+ico('target')+esc(c.goal)+'</span></div>':'')+'</div><div class="acts"><button class="round goal-btn" aria-label="هدف الأسبوع">'+ico('target')+'</button><button class="round del" aria-label="حذف الطفل">'+ico('trash')+'</button></div>';
+    div.innerHTML='<div class="av lg">'+getAvatarHtml(c)+'</div><div class="grow"><div class="nm">'+esc(c.name)+'</div><div class="sub">'+(c.age?'العمر '+esc(c.age)+'، ':'')+'الرصيد '+c.balance+'</div>'+(c.goal?'<div class="tags"><span class="tag">'+ico('target')+esc(c.goal)+'</span></div>':'')+'</div><div class="acts"><button class="round goal-btn" aria-label="هدف الأسبوع">'+ico('target')+'</button><button class="round edit" aria-label="تعديل '+esc(c.name)+'">'+ico('pencil')+'</button></div>';
     div.querySelector('.goal-btn').onclick=()=>openGoalModal(c.id);
-    div.querySelector('.del').onclick=()=>deleteChild(c.id);
+    div.querySelector('.edit').onclick=()=>openChild(c);
     cont.appendChild(div);
   });
 }
@@ -1687,8 +1858,8 @@ function itemRows(id,list,cls,sub){
   cont.innerHTML='';
   list.forEach(t=>{
     const div=document.createElement('div');div.className='task';
-    div.innerHTML='<div class="ib '+cls+'">'+emojiIcon(t.icon)+'</div><div class="grow"><div class="nm">'+esc(t.name)+'</div><div class="sub">'+sub(t)+'</div></div><button class="round del" aria-label="حذف">'+ico('trash')+'</button>';
-    div.querySelector('.del').onclick=()=>removeItem(t.id);
+    div.innerHTML='<div class="ib '+cls+'">'+emojiIcon(t.icon)+'</div><div class="grow"><div class="nm">'+esc(t.name)+'</div><div class="sub">'+sub(t)+'</div></div><button class="round edit" aria-label="تعديل '+esc(t.name)+'">'+ico('pencil')+'</button>';
+    div.querySelector('.edit').onclick=()=>openItem(t);
     cont.appendChild(div);
   });
 }
@@ -1796,19 +1967,15 @@ function showPage(name,btn){
   if(name==='settings'){renderDefaultTasks();renderDefaultPenalties();}
 }
 
-async function resetWeek(){
-  if(!db.children.length) return;
-  const winner=[...db.children].sort((a,b)=>(b.points||0)-(a.points||0))[0];
-  document.getElementById('wwAv').innerHTML=getAvatarHtml(winner);
-  document.getElementById('wwName').textContent=winner.name;
-  document.getElementById('wwPts').textContent=ptsText(winner.points||0)+' هذا الأسبوع';
-  document.getElementById('weekWinOverlay').classList.add('show');
-  launchConfetti();
+function resetWeek(){
+  const best=champions(db.children.map(c=>({c:c.id,p:c.points||0})));
+  if(!best.length){toast('لم تُجمع نقاط هذا الأسبوع بعد');return;}
+  showWinner(best,best[0].points,false);
 }
 async function confirmResetWeek(){
   document.getElementById('weekWinOverlay').classList.remove('show');
   showLoading('جاري بدء الأسبوع...');
-  await mutate('new_week',{});
+  justReset=true;await mutate('new_week',{});justReset=false;
   hideLoading();
 }
 
