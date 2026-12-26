@@ -103,12 +103,15 @@ function finale(){
   if(S.open&&!S.told) return ask('خالة سلمى تنظر إلى الصندوق','قالت: «هل فتحه أحد؟»\nسكت وعّول. النحلة الأخيرة ما زالت فوق قرنه.',[['«نعم، أنا فتحته.»',()=>{S.told=true;end();}],['«لا أعرف...»',()=>ask('زززز','هبطت النحلة على أنف وعّول، وعليها نقطة عسل.\nنظرت خالة سلمى إلى النحلة، ثم إليه، وانتظرت بابتسامة.',[['«أنا فتحته. آسف.»',()=>{S.told=true;end();}]])]]);
   end();
 }
-function end(){
-  const clean=S.purse==='back'&&!S.open,first=award('box',15);beep([[523,.12],[659,.12],[784,.12],[1046,.3]]);
+async function end(){
+  const g=S,clean=S.purse==='back'&&!S.open;ask('طرق وعّول الباب...','',[]);
+  const r=await award('box');if(S!==g||!$('game').classList.contains('on')) return;
+  if(r==='fail') return ask('لم تُحفظ النقاط بعد','تحقق من الاتصال، ثم حاول مرة أخرى.',[['حاول مرة أخرى',end]]);
+  const first=r==='new';beep([[523,.12],[659,.12],[784,.12],[1046,.3]]);
   const gift=clean?'في الصندوق عسل لأطفال الحارة، وتحته وشاح صغير عليه اسم وعّول!\nقالت: «خبأته هنا لأنني عرفت أنك لن تفتحه.»'
     :S.told?'ابتسمت وقالت: «نقص العسل قليلًا، لكن صدقك أحلى منه.»\nثم أعطته وشاحًا صغيرًا. كان مخبأً في الصندوق مفاجأةً له!'
     :'في الصندوق عسل لأطفال الحارة. ملأت خالة سلمى صحنًا لوعّول وقالت: «ردَدتَ الصرّة، فارتاح قلبك وقلبنا.»';
-  ask('وصل الصندوق!',gift,[[clean?'العب من جديد':'جرّب طريقًا آخر',start],['إلى الواحة',()=>{stopGame();view('hub');},1]],(first?'كسبت 15 نقطة. ':'')+'جمعت '+S.dates+' من التمر.'+(clean?'':' للحكاية نهاية أخرى لم ترها بعد.'));
+  ask('وصل الصندوق!',gift,[[clean?'العب من جديد':'جرّب طريقًا آخر',start],['إلى الواحة',()=>{stopGame();view('hub');},1]],(first?'كسبت '+OASIS.find(o=>o.id==='box').pts+' نقطة. ':'')+'جمعت '+S.dates+' من التمر.'+(clean?'':' للحكاية نهاية أخرى لم ترها بعد.'));
 }
 function start(){S=newGame();stage(0);size();hud();draw();ask('صندوق خالة سلمى','سلّمك العم سعيد صندوقًا وقال: «أوصله إلى خالة سلمى خلف الجبل. هو أمانة عندك.»\nاقفز فوق العوائق، واحفظ الحبال الثلاثة.',[['انطلق!',go]]);}
 window.stopGame=()=>{run=0;cancelAnimationFrame(raf);$('dlg').classList.remove('on');};
@@ -116,7 +119,8 @@ $('playGame').onclick=()=>{view('game');start();};
 cv.onpointerdown=e=>{e.preventDefault();jump();};
 addEventListener('keydown',e=>{if(run&&(e.code==='Space'||e.code==='ArrowUp')){e.preventDefault();if(!e.repeat) jump();}});
 addEventListener('resize',()=>{if($('game').classList.contains('on')&&S){size();draw();}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&run) ask('استراحة','وعّول يشرب الماء وينتظرك.',[['أكمل',go]]);});
+window.pauseGame=()=>{if(run) ask('استراحة','وعّول يشرب الماء وينتظرك.',[['أكمل',go]]);};
+document.addEventListener('visibilitychange',()=>{if(document.hidden) pauseGame();});
 // صورة الغلاف من اللعبة نفسها
 S=newGame();stage(0);S.x=430;S.y=30;S.t=1.1;S.msg='';S.d.forEach(d=>{if(d.x<S.x+PX+30) d.got=1;});
 {const main=c,cover=$('cover');c=cover.getContext('2d');W=440;H=220;c.setTransform(800/440,0,0,800/440,0,0);draw();c=main;}

@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="البطل الأسبوعي">
 <link rel="stylesheet" href="fonts/fonts.css">
 <script src="config.js"></script>
+<script src="oasis/catalog.js"></script>
 <style>
 :root{
   --teal:#0E7C7B;--teal-ink:#0A5F5E;--teal-soft:#D8EFEA;
@@ -213,6 +214,11 @@ details.panel>.form{padding-top:10px;}
 .did:disabled{opacity:.6;}
 .st.wait{color:var(--orange-ink);min-height:44px;}
 #childViewOverlay>div{width:100%;}
+.ask{background:var(--orange-soft);border-radius:14px;padding:10px 14px;margin-top:10px;}.ask b{display:block;color:var(--orange-ink);}
+#cvOasis{position:fixed;inset:0;bottom:calc(69px + env(safe-area-inset-bottom,0px));background:var(--sand);}
+#cvOasis iframe{width:100%;height:100%;border:0;display:block;}
+#childViewOverlay.wide #cvOasis{bottom:env(safe-area-inset-bottom,0px);}
+#childViewOverlay.wide .nav{display:none;}
 #childViewOverlay .sheet{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));}
 .store-top{background:var(--teal);color:var(--white);}
 .store-top{display:flex;justify-content:center;gap:10px;padding:calc(24px + env(safe-area-inset-top,0px)) 20px 26px;}
@@ -454,8 +460,10 @@ window.addEventListener('unhandledrejection',function(e){
     <div class="store-top"><div><h1>سوق المكافآت</h1><p>رصيدك</p><p id="storeBalance"></p></div><svg aria-hidden="true"><use href="#ibex"></use></svg></div>
     <div class="sheet"><div class="prizes" id="storeGrid"></div><div class="stack" id="storeLog"></div></div>
   </div>
+  <div id="cvOasis" style="display:none"></div>
   <nav class="nav">
     <button class="nav-btn active" id="cvTabMap" onclick="showChildTab('map')"><svg class="i" aria-hidden="true"><use href="#i-map"></use></svg><span>رحلتي</span></button>
+    <button class="nav-btn" id="cvTabOasis" onclick="showChildTab('oasis')"><svg class="i" aria-hidden="true"><use href="#i-book"></use></svg><span>الواحة</span></button>
     <button class="nav-btn" id="cvTabStore" onclick="showChildTab('store')"><svg class="i" aria-hidden="true"><use href="#i-gift"></use></svg><span>المكافآت</span></button>
     <button class="nav-btn" onclick="openPin()"><svg class="i" aria-hidden="true"><use href="#i-lock"></use></svg><span>الوالد</span></button>
   </nav>
@@ -522,6 +530,7 @@ window.addEventListener('unhandledrejection',function(e){
     <div class="stack" id="rankList"></div>
     <h2 class="sec" id="todayTitle">اليوم</h2>
     <div class="stats" id="statsRow"></div>
+    <div class="stack" id="oasisLog"></div>
   </div>
 
   <div class="page" id="page-tasks">
@@ -1008,6 +1017,7 @@ function route(){
   document.getElementById('childPickerScreen').classList.toggle('show',child&&!session.childId);
   document.getElementById('childViewOverlay').classList.toggle('show',child&&!!session.childId);
   document.getElementById('mainApp').style.display=child?'none':'block';
+  if(!child||!session.childId) leaveOasis();
   if(!child) startApp();
   else if(session.childId) renderChildView();
   else showChildPicker();
@@ -1080,7 +1090,7 @@ function applyState(d){
   localStorage.setItem('batal_session',JSON.stringify({token:session.token}));
   const kind=k=>d.items.filter(i=>i.kind===k);
   db={today:d.today,children:d.children,defaultTasks:kind('default'),customTasks:kind('custom'),defaultPenalties:kind('penalty'),teamTasks:kind('team'),rewards:kind('reward'),
-    bonusLogs:d.logs,requests:d.requests,claims:[],progress:{},penaltyLogs:{},teamProgress:{}};
+    bonusLogs:d.logs,requests:d.requests,oasis:d.oasis||[],claims:[],progress:{},penaltyLogs:{},teamProgress:{}};
   const items={};d.items.forEach(i=>items[i.id]=i);
   d.marks.forEach(m=>{
     const i=items[m.i],k=pKey(m.c,m.i,m.d);if(!i) return;
@@ -1140,7 +1150,7 @@ function getAvatarHtml(child){
 function renderAll(){
   if(session.role==='child'){if(session.childId) renderChildView(); else showChildPicker();return;}
   if(!db.children.find(c=>c.id===selectedChild)) selectedChild=db.children[0]?db.children[0].id:null;
-  renderApprovals();renderLeaderboard();renderChildChips();updateGoalSection();renderTaskList();
+  renderApprovals();renderLeaderboard();renderOasisLog();renderChildChips();updateGoalSection();renderTaskList();
   renderPenaltyList();renderChildrenList();renderDefaultTasks();
   renderDefaultPenalties();renderRewards();renderTeamTasks();
 }
@@ -1428,6 +1438,10 @@ function renderChildView(){
   document.getElementById('cvStore').style.display=childTab==='store'?'':'none';
   document.getElementById('cvTabMap').classList.toggle('active',childTab==='map');
   document.getElementById('cvTabStore').classList.toggle('active',childTab==='store');
+  document.getElementById('cvOasis').style.display=childTab==='oasis'?'':'none';
+  document.getElementById('cvTabOasis').classList.toggle('active',childTab==='oasis');
+  if(childTab==='oasis'){renderOasis(c);return;}
+  leaveOasis();
   if(childTab==='store'){renderStore(c);return;}
   const todayDate=db.today,today=new Date(todayDate+'T12:00').getDay();
   drawCaravan('cvScene');
@@ -1465,6 +1479,34 @@ function renderChildView(){
     else delete db.progress[k];
     renderChildView();
     mutate('claim_task',{p_item:b.dataset.claim,p_on:on});
+  });
+}
+// ===== واحة وعّول: قصص وألعاب في إطار مستقل، ونقاطها من القاعدة =====
+let oasisFor=null;
+function oasisWin(){const f=document.querySelector('#cvOasis iframe');return f?f.contentWindow:null;}
+function renderOasis(c){
+  const box=document.getElementById('cvOasis');
+  if(oasisFor!==c.id){box.innerHTML='<iframe src="oasis/index.html" title="واحة وعّول"></iframe>';oasisFor=c.id;return;}
+  oasisReady();
+}
+function oasisReady(){
+  const c=db.children.find(x=>x.id===session.childId),w=oasisWin();if(!c||!w||!w.oasisState) return;
+  const done={};db.oasis.forEach(o=>{if(o.c===c.id) done[o.i]=1;});
+  w.oasisState({pts:c.balance,done:done,top:getComputedStyle(document.querySelector('.store-top')).paddingTop.replace('px','')-24+'px'});
+}
+function oasisFull(on){document.getElementById('childViewOverlay').classList.toggle('wide',on);}
+function oasisDone(id){return mutate('finish_content',{p_content:id});}
+function leaveOasis(){oasisFull(false);const w=oasisWin();if(w&&w.oasisPause) w.oasisPause();}
+// عند الوالد: آخر ما أنجزه كل طفل، وسؤال يفتح الحديث معه
+function renderOasisLog(){
+  const box=document.getElementById('oasisLog'),seen={};
+  const last=db.oasis.slice().reverse().filter(o=>!seen[o.c]&&(seen[o.c]=1)&&(new Date(db.today)-new Date(o.d))/864e5<=7);
+  box.innerHTML=last.length?'<h2 class="sec">من واحة وعّول</h2>':'';
+  last.forEach(o=>{
+    const c=db.children.find(x=>x.id===o.c),k=OASIS.find(x=>x.id===o.i);if(!c||!k) return;
+    const d=document.createElement('div');d.className='panel';
+    d.innerHTML='<div class="team-head"><span class="av">'+getAvatarHtml(c)+'</span><div class="grow"><div class="nm">'+esc(c.name)+' أنهى «'+esc(k.title)+'»</div><div class="sub">'+esc(k.value)+'</div></div></div><div class="ask"><b>اسأله على العشاء</b>'+esc(k.dinner)+'</div>';
+    box.appendChild(d);
   });
 }
 function renderStore(c){
@@ -1527,7 +1569,10 @@ function goBack(){
   const m=[...document.querySelectorAll('.modal.show')].filter(x=>x.id!=='codeModal').pop();
   if(document.getElementById('codeModal').classList.contains('show')) return true;
   if(m){m.classList.remove('show');return true;}
-  if(session&&session.role==='child'&&session.childId&&childTab!=='map'){showChildTab('map');return true;}
+  if(session&&session.role==='child'&&session.childId&&childTab!=='map'){
+    if(childTab==='oasis'){const w=oasisWin();if(w&&w.oasisBack&&w.oasisBack()) return true;}
+    showChildTab('map');return true;
+  }
   if(session&&session.role==='adult'&&!document.getElementById('page-leaderboard').classList.contains('active')){document.querySelector('#mainApp .nav-btn').click();return true;}
   return false;
 }

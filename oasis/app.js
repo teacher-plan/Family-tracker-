@@ -1,17 +1,28 @@
 // غلاف «واحة وعّول»: الصفحة الرئيسية، قارئ القصص، وأسئلة الفهم
 const $=id=>document.getElementById(id);
 let save={pts:0,done:{}};
-try{save=JSON.parse(localStorage.getItem('oasis'))||save;}catch(e){}
+// داخل البرنامج: الإنجازات والرصيد من حساب الطفل. وعند فتح الصفحة وحدها: تجربة تُحفظ على الجهاز
+let APP=null;try{if(parent!==window&&parent.oasisDone) APP=parent;}catch(e){}
+if(APP) document.documentElement.classList.add('in');
+else try{save=JSON.parse(localStorage.getItem('oasis'))||save;}catch(e){}
+window.oasisState=s=>{const same=JSON.stringify(s)===JSON.stringify(save);save=s;if(s.top) document.documentElement.style.setProperty('--pt',s.top);if(!same&&$('hub').classList.contains('on')) hub();};
+window.oasisBack=()=>{if($('hub').classList.contains('on')) return false;if(window.stopGame) stopGame();view('hub');return true;};
+window.oasisPause=()=>{hush();if(window.pauseGame) pauseGame();};
 const keep=()=>{try{localStorage.setItem('oasis',JSON.stringify(save));}catch(e){}};
-const award=(id,n)=>{const first=!save.done[id];if(first){save.pts+=n;save.done[id]=1;keep();}return first;};
+// يعيد: 'new' كُسبت الآن، 'old' كُسبت من قبل، 'fail' تعذّر الحفظ
+async function award(id){
+  if(save.done[id]) return 'old';
+  if(APP) return await APP.oasisDone(id)?'new':'fail';
+  save.pts+=OASIS.find(o=>o.id===id).pts;save.done[id]=1;keep();return 'new';
+}
 // مؤثرات قصيرة فقط، بلا موسيقى
 let ac;function beep(list){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();let t=ac.currentTime;list.forEach(([f,d,g])=>{const o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);if(g) o.frequency.exponentialRampToValueAtTime(g,t+d);v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.7;});}catch(e){}}
-function view(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));hush();if(id==='hub') hub();}
+function view(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));hush();if(id==='hub') hub();if(APP) APP.oasisFull(id!=='hub');}
 function hub(){
-  $('pts').textContent='نقاطك: '+save.pts;
+  $('pts').textContent=(APP?'رصيدك: ':'نقاطك: ')+save.pts;
   $('gDone').textContent=save.done.box?'العب من جديد':'العب';$('gDone').className=save.done.box?'done':'';
   $('books').innerHTML=STORIES.map((s,i)=>{const p=s.pages[s.cover];return `<button class="card" data-story="${i}">${ART.svg(ART.bg[p.bg]+p.art().replace(/<g class="tap"[^>]*>/g,'<g>'))}<div><h3>${s.title}</h3><span>${s.series}، ${s.mins} دقائق</span><b class="${save.done[s.id]?'done':''}">${save.done[s.id]?'قرأتها':'اقرأ'}</b></div></button>`;}).join('');
-  $('goals').innerHTML=STORIES.map(s=>`<li><b>${s.title}:</b> ${s.value}.</li>`).join('')+'<li><b>صندوق خالة سلمى:</b> حفظ الأمانة والسر، والصدق عند الخطأ. لا تقول اللعبة ذلك للطفل، بل يكتشفه من نتائج اختياره.</li><li>لا تُحتسب القصة إلا بعد إجابة أسئلة الفهم كلها، ومن يخطئ يعود إلى صفحة الدليل.</li>';
+  $('goals').innerHTML=STORIES.map(s=>`<li><b>${s.title}:</b> ${s.value}.</li>`).join('')+`<li><b>صندوق خالة سلمى:</b> ${OASIS[2].value}. لا تقول اللعبة ذلك للطفل، بل يكتشفه من نتائج اختياره.</li><li>لا تُحتسب القصة إلا بعد إجابة أسئلة الفهم كلها، ومن يخطئ يعود إلى صفحة الدليل.</li>`;
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-home]')){if(window.stopGame) stopGame();view('hub');}
@@ -48,9 +59,12 @@ function quiz(){
     }
   });
 }
-function finish(){
-  const first=award(st.id,10);beep([[523,.12],[659,.12],[784,.12],[1046,.3]]);dots(1,0);
-  $('stage').innerHTML=`<div class="end"><svg aria-hidden="true"><use href="#ibex"></use></svg><h2>${first?'كسبت 10 نقاط!':'أحسنت القراءة!'}</h2><p class="dinner"><b>سؤال لعشاء الليلة</b>${st.dinner}</p><button class="btn" data-home>إلى الواحة</button></div>`;
+async function finish(){
+  $('stage').innerHTML='<div class="end"><h2>لحظة...</h2></div>';
+  const me=st,r=await award(st.id);if(st!==me||!$('reader').classList.contains('on')) return;
+  if(r==='fail'){$('stage').innerHTML='<div class="end"><h2>لم تُحفظ النقاط بعد</h2><p>تحقق من الاتصال، ثم حاول مرة أخرى.</p><button class="btn" id="again">حاول مرة أخرى</button></div>';$('again').onclick=finish;return;}
+  beep([[523,.12],[659,.12],[784,.12],[1046,.3]]);dots(1,0);
+  $('stage').innerHTML=`<div class="end"><svg aria-hidden="true"><use href="#ibex"></use></svg><h2>${r==='new'?'كسبت '+st.pts+' نقاط!':'أحسنت القراءة!'}</h2><p class="dinner"><b>سؤال لعشاء الليلة</b>${st.dinner}</p><button class="btn" data-home>إلى الواحة</button></div>`;
 }
 // القراءة الصوتية بصوت الجهاز، إن وُجد صوت عربي
 const voice=()=>{try{return speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));}catch(e){return null;}};
@@ -58,3 +72,4 @@ function hush(){try{speechSynthesis.cancel();}catch(e){}}
 $('speak').onclick=()=>{if(speechSynthesis.speaking) return hush();const u=new SpeechSynthesisUtterance(st.pages[pg].t.replace(/[﴿﴾]/g,''));u.voice=voice();u.lang=u.voice.lang;u.rate=.9;speechSynthesis.speak(u);};
 try{speechSynthesis.onvoiceschanged=()=>{if(st&&$('scene')) $('speak').hidden=!voice();};}catch(e){}
 hub();
+if(APP) APP.oasisReady();
