@@ -1,49 +1,102 @@
 const $=id=>document.getElementById(id);
-let lv='s';try{lv=localStorage.getItem('learn_lv')||'s';}catch(e){}
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function view(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));cancelAnimationFrame(raf);clearTimeout(timer);scrollTo(0,0);}
-function level(x){lv=x;try{localStorage.setItem('learn_lv',x);}catch(e){}document.querySelectorAll('[data-lv]').forEach(b=>{b.classList.toggle('on',b.dataset.lv===x);b.setAttribute('aria-pressed',b.dataset.lv===x);});}
+const pic=k=>`<img src="img/${k}.webp" width="320" height="320" alt="">`;
+const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
+function view(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));hush();clearTimeout(timer);if(stage) stage[id==='lesson'?'start':'stop']();scrollTo(0,0);}
 let ac;function beep(list){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();let t=ac.currentTime;list.forEach(([f,d])=>{const o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.1,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.7;});}catch(e){}}
-// ===== الحركة: الجد يبدأ، وناصر يتبعه بعد لحظة =====
-let raf=0,timer=0,now=POSE.stand,i=0;
-const ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2;
-function move(to,via,done){
-  cancelAnimationFrame(raf);clearTimeout(timer);
-  const path=[now,...(via?[POSE[via]]:[]),POSE[to]],T=(path.length-1)*850,LAG=420,t0=performance.now();
-  const at=ms=>{const k=Math.max(0,Math.min(1,ms/T))*(path.length-1),n=Math.min(path.length-2,Math.floor(k));return blend(path[n],path[n+1],ease(k-n));};
-  if(still){now=POSE[to];$('stage').innerHTML=scene(now,now);if(done) done();return;}
-  const f=t=>{const ms=t-t0;now=at(ms);$('stage').innerHTML=scene(now,at(ms-LAG));if(ms<T+LAG) raf=requestAnimationFrame(f);else{now=POSE[to];if(done) done();}};
-  raf=requestAnimationFrame(f);
+// ===== الصوت: مشغّل واحد يفتحه أول ضغط، ويلوّن الكلمة لحظة نطقها =====
+const au=new Audio();au.preload='auto';
+let tok=0,raf2=0,lit=null,playing=false;
+function mark(el){if(lit===el) return;if(lit) lit.classList.remove('on');lit=el;if(el){el.classList.add('on');const p=el.parentNode;if(mark.p!==p){mark.p=p;p.scrollIntoView({block:'nearest',behavior:'smooth'});}}}
+function hush(){tok++;au.pause();cancelAnimationFrame(raf2);mark(null);playing=false;btn();}
+function btn(){$('pl').innerHTML=playing?PAUSE:PLAY;$('pl').setAttribute('aria-label',playing?'أوقف الصوت':'اسمع');}
+// يشغّل مقطعًا كاملًا أو جزءًا منه، ثم يكمل
+function clip(name,els,from=0,to=0){
+  const my=tok,W=CLIPS[name];
+  return new Promise(ok=>{
+    const end=r=>{au.onended=au.onerror=null;cancelAnimationFrame(raf2);if(my===tok){mark(null);ok(r);}};
+    au.onended=()=>end(true);au.onerror=()=>end(false);
+    const src='audio/'+name+'.mp3';if(au.getAttribute('src')!==src) au.setAttribute('src',src);
+    const go=()=>{try{au.currentTime=from;}catch(e){}};if(au.readyState) go();else if(from) au.addEventListener('loadedmetadata',go,{once:true});
+    const f=()=>{if(my!==tok) return;const t=au.currentTime;if(to&&t>=to){au.pause();return end(true);}if(els&&!au.seeking){let k=-1;for(let i=0;i<W.length;i++) if(t>=W[i][1]-.05) k=i;mark(k>=0&&t<=W[k][2]+.35?els[k]:null);}raf2=requestAnimationFrame(f);};
+    const p=au.play();if(p) p.catch(()=>end(false));raf2=requestAnimationFrame(f);
+  });
 }
-function salam(k=0){const s=[1,2,0][k];$('stage').innerHTML=scene(POSE.sit,POSE.sit,s,s);if(k<2) timer=setTimeout(()=>salam(k+1),1500);}
-function step(n){
-  const x=STEPS[i=n],w=x[lv];
+const wait=ms=>{const my=tok;return new Promise(ok=>setTimeout(()=>{if(my===tok) ok();},ms));};
+// ===== المسرح =====
+let stage=null,timer=0,i=0,auto=false,slow=false;
+function build(){
+  if(stage) return;
+  try{stage=window.THREE&&Stage3D.make($('stage'));}catch(e){stage=null;}
+  if(stage){stage.view('angle');stage.snap();stage.ontouch=()=>$('hint').classList.add('off');stage.onfree=()=>vw(null);vw('angle');return;}
+  // جهاز لا يعرض ثلاثي الأبعاد: صورة لكل وضعية
+  $('views').hidden=true;$('views').style.display='none';$('hint').remove();const im=new Image();im.alt='';$('stage').append(im);
+  const set=p=>{im.src='img/'+p+'.webp';im.style.objectFit='contain';};
+  stage={start(){},stop(){},salam(){},view(){},reset:set,go(p,s,cb){set(p);if(cb) setTimeout(cb,600);}};
+}
+function vw(v){document.querySelectorAll('[data-v]').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-pressed',b.dataset.v===v);});}
+// ===== الخطوة: حركة مع تكبيرها، ثم ما يقال فيها =====
+function line([c,label,n],k){
+  let h='',open=false,s=0;const W=CLIPS[c],q=QURAN.test(c);
+  W.forEach(([w],j)=>{if(!open){h+=`<span class="ph" role="button" tabindex="0" data-c="${k}" data-a="${j}">`;open=true;}
+    h+=`<i>${q&&c[0]!=='f'&&j===0?'﴿':''}${w}${q&&c[0]!=='f'&&j===W.length-1?'﴾':''}</i> `;
+    if(/،$/.test(w)||j===W.length-1){if(/^f\d/.test(c)) h+=`<b>${c[1]}</b>`;h+='</span> ';open=false;}});
+  return `${label?`<small>${label}</small>`:''}<div class="ln" data-k="${k}">${h}</div>${n?`<div class="beads">${Array.from({length:n},(_,x)=>`<span>${x+1}</span>`).join('')}</div>`:''}`;
+}
+const all=x=>[...(x.mv?[[x.mv,'أقول وأنا أتحرك']]:[]),...x.say];
+const els=k=>[...document.querySelectorAll(`.ln[data-k="${k}"] i`)];
+function step(n,back){
+  const x=STEPS[i=n];hush();clearTimeout(timer);
   $('dots').innerHTML=STEPS.map((_,k)=>`<i class="${k<=n?'on':''}"></i>`).join('');
-  $('ttl').textContent=x.t;$('do').textContent=x.d;$('say').scrollTop=0;
-  const note=lv==='s'&&x.ns||x.note;
-  $('words').style.display=w||note?'':'none';
-  $('words').innerHTML=(w?`<small>أقول${x.n?' 3 مرات':''}</small>${w}`:'')+(note?`<small>${note}</small>`:'')+(x.n?`<div id="beads">${[1,2,3].map(k=>`<button aria-label="المرة ${k}">${k}</button>`).join('')}</div>`:'');
-  document.querySelectorAll('#beads button').forEach(b=>b.onclick=()=>{b.classList.toggle('on');if(b.classList.contains('on')) beep([[520,.12]]);});
-  $('pv').style.display=n?'':'none';$('nx').textContent=n===STEPS.length-1?'أنهيت':'التالي';
-  move(x.pose,x.via,x.turn?()=>{timer=setTimeout(()=>salam(),300);}:null);
+  $('ttl').textContent=x.t;$('do').textContent=x.d;$('say').scrollTop=0;mark.p=null;
+  $('words').innerHTML=all(x).map(line).join('')+(x.note?`<small style="margin-top:8px">${x.note}</small>`:'');
+  $('pv').style.visibility=n?'':'hidden';$('nx').textContent=n===STEPS.length-1?'أنهيت':'التالي';
+  $('pl').style.display=all(x).length?'':'none';$('re').disabled=!x.mv&&!x.turn;$('re').style.opacity=$('re').disabled?.45:1;
+  run(!back);
 }
-$('nx').onclick=()=>{if(i<STEPS.length-1) step(i+1);else{view('game');game();}};
-$('pv').onclick=()=>step(i-1);
-$('go').onclick=()=>{now=POSE.stand;view('lesson');step(0);};
+async function run(move){
+  hush();const x=STEPS[i],my=tok,L=all(x);playing=L.length>0;btn();
+  document.querySelectorAll('.beads span').forEach(b=>b.classList.remove('on'));
+  let k=0,ok=true;
+  const moved=new Promise(r=>stage.go(x.pose,slow?.5:1,r));
+  if(x.mv){if(move){ok=await clip(x.mv,els(0));}k=1;}
+  await moved;if(my!==tok) return;
+  if(L.length>k||x.mv) await wait(350);else await wait(auto?2600:300);
+  for(;k<L.length&&ok;k++){
+    const n=L[k][2]||1,bd=$('words').querySelectorAll('.beads span');
+    for(let r=0;r<n&&ok;r++){if(x.turn) stage.salam(1.25,3.4);ok=await clip(L[k][0],els(k));if(n>1&&bd[r]) bd[r].classList.add('on');await wait(n>1?450:250);}
+  }
+  playing=false;btn();
+  if(auto&&ok){await wait(x.turn?2200:1100);if(i<STEPS.length-1) step(i+1);else setAuto(false);}
+}
+function setAuto(v){auto=v;$('auto').classList.toggle('on',v);$('auto').setAttribute('aria-pressed',v);$('auto').textContent=v?'أوقف العرض':'الصلاة كاملة';}
+$('nx').onclick=()=>{if(i<STEPS.length-1) step(i+1);else{setAuto(false);view('game');game();}};
+$('pv').onclick=()=>{setAuto(false);step(i-1,true);};
+$('pl').onclick=()=>{if(playing){setAuto(false);hush();}else run(true);};
+$('re').onclick=()=>{const p=i?STEPS[i-1].pose:'stand';if(!STEPS[i].turn) stage.reset(p);run(true);};
+$('slow').onclick=()=>{slow=!slow;$('slow').classList.toggle('on',slow);$('slow').setAttribute('aria-pressed',slow);if(STEPS[i].mv) $('re').onclick();};
+$('auto').onclick=()=>{if(auto){setAuto(false);hush();return;}setAuto(true);if(i===STEPS.length-1){stage.go('stand',1);step(0);}else run(true);};
+$('views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b) return;vw(b.dataset.v);stage.view(b.dataset.v);$('hint').classList.add('off');};
+// الضغط على جملة يعيدها وحدها
+async function phrase(p){setAuto(false);hush();const k=+p.dataset.c,a=+p.dataset.a,c=all(STEPS[i])[k][0],W=CLIPS[c],z=a+p.querySelectorAll('i').length-1;playing=true;btn();const my=tok;
+  await clip(c,els(k),a?Math.max(0,(W[a][1]+W[a-1][2])/2):0,z<W.length-1?(W[z][2]+W[z+1][1])/2:0);if(my===tok){playing=false;btn();}}
+$('words').onclick=e=>{const p=e.target.closest('.ph');if(p) phrase(p);};
+$('words').onkeydown=e=>{const p=e.target.closest('.ph');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();phrase(p);}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){setAuto(false);hush();if(stage) stage.stop();}else if(stage&&$('lesson').classList.contains('on')) stage.start();});
+$('go').onclick=()=>{$('lesson').classList.add('on');build();stage.reset('stand');view('lesson');step(0);};
 $('play').onclick=()=>{view('game');game();};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b) level(b.dataset.lv);if(e.target.closest('[data-home]')) view('home');});
+document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){setAuto(false);view('home');}});
 // ===== رتّب =====
 function game(){
   let k=0;$('msg').textContent='اضغط ما تفعله أولًا.';
   $('slots').innerHTML=ORDER.map((_,n)=>`<div>${n+1}</div>`).join('');
   const mixd=ORDER.map((_,n)=>n).sort(()=>Math.random()-.5);
-  $('pick').innerHTML=mixd.map(n=>`<button data-n="${n}">${mini(ORDER[n][0])}${ORDER[n][1]}</button>`).join('');
+  $('pick').innerHTML=mixd.map(n=>`<button data-n="${n}">${pic(ORDER[n][0])}${ORDER[n][1]}</button>`).join('');
   document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>{
     if(+b.dataset.n===k){
-      const s=$('slots').children[k];s.className='ok';s.innerHTML=mini(ORDER[k][0]);b.disabled=true;k++;beep([[523,.12],[659,.14]]);
+      const s=$('slots').children[k];s.className='ok';s.innerHTML=pic(ORDER[k][0]);b.disabled=true;k++;beep([[523,.12],[659,.14]]);
       $('msg').textContent=k<ORDER.length?'صحيح! وماذا بعدها؟':'أحسنت! هذه ركعة كاملة.';
       if(k===ORDER.length){$('pick').innerHTML='';const r=document.createElement('button');r.className='btn';r.textContent='العب مرة أخرى';r.style.gridColumn='1/-1';r.onclick=game;$('pick').append(r);}
     }else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');beep([[240,.18]]);$('msg').textContent='قريب! تذكّر ماذا فعل الجد.';}
   });
 }
-$('cover').innerHTML=scene(POSE.sujud,POSE.stand).replace(/xMidYMax slice/,'xMidYMid meet');level(lv);
+btn();
