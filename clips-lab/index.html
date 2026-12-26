@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex"><title>مقاطعي تجربة</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{--teal:#0E7C7B;--orange:#F2803A;--navy:#1D2B4F;--sand:#FBF3E4;--berry:#B23A5B;--muted:#5A6178;--top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--bot:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font:500 17px/1.5 Tajawal,Tahoma,sans-serif;background:var(--sand);color:var(--navy);}
+h1,h2{font-family:'Baloo Bhaijaan 2',Tajawal,sans-serif;font-weight:800;line-height:1.2;}
+button,input{font:inherit;color:inherit;}
+button{border:0;background:none;cursor:pointer;}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--orange);outline-offset:2px;}
+.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+#setup{max-width:480px;margin:0 auto;padding:calc(20px + var(--top)) 16px calc(100px + var(--bot));display:grid;gap:14px;}
+.head{display:flex;align-items:center;gap:12px;}.head svg{width:72px;height:76px;flex:none;}.head h1{font-size:28px;}.head p{color:var(--muted);font-size:16px;}
+.card{background:#fff;border-radius:22px;padding:14px;display:grid;gap:10px;}
+.card h2{font-size:20px;}
+.row{display:flex;gap:8px;}
+input[type=url]{flex:1;min-width:0;min-height:52px;border:1.5px solid #EADFC8;border-radius:16px;padding:0 12px;background:#fff;}
+.btn{min-height:52px;border-radius:16px;padding:0 18px;background:var(--teal);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;}
+.main{background:var(--orange);color:var(--navy);border-bottom:4px solid #C95F1C;font-family:'Baloo Bhaijaan 2',Tajawal;font-size:20px;font-weight:800;}
+.btn input{position:absolute;inset:0;opacity:0;width:100%;}
+#msg{font-weight:700;font-size:16px;min-height:24px;}#msg.bad{color:#8E2543;}
+.clip{background:#fff;border-radius:20px;padding:10px 12px;display:flex;align-items:center;gap:12px;}
+.clip .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#D8EFEA;color:#0A5F5E;flex:none;}
+.clip.yt .ic{background:#F8D9DF;color:#8E2543;}
+.grow{flex:1;min-width:0;}.nm{font-weight:700;line-height:1.35;overflow-wrap:anywhere;}.sub{font-size:15px;color:var(--muted);}
+.rm{width:44px;height:44px;border-radius:14px;color:#8E2543;display:grid;place-items:center;}
+.bar{position:fixed;inset-inline:0;bottom:0;padding:10px 16px calc(12px + var(--bot));background:var(--sand);}.bar .btn{width:100%;max-width:448px;margin:0 auto;}
+#watch{position:fixed;inset:0;background:var(--navy);color:#fff;display:none;flex-direction:column;padding-top:var(--top);}
+#watch.on{display:flex;}
+.wt{display:flex;align-items:center;gap:8px;padding:6px 12px;min-height:56px;}.wt b{flex:1;font:800 20px 'Baloo Bhaijaan 2',Tajawal;}
+.wt button{min-height:44px;padding:0 14px;border-radius:14px;background:#33436F;font-weight:700;}
+#feed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;}#feed::-webkit-scrollbar{display:none;}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;}
+.stage{flex:1;min-height:0;background:#0B1226;position:relative;overflow:hidden;}
+.stage video,.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;}
+.stage video{object-fit:contain;}
+.tap{position:absolute;inset:0;display:grid;place-items:center;width:100%;}
+.tap span{width:84px;height:84px;border-radius:50%;background:var(--orange);color:var(--navy);display:none;place-items:center;}.tap .i{width:40px;height:40px;fill:currentColor;}
+.paused .tap span{display:grid;}
+.err{position:absolute;inset:0;display:none;place-content:center;gap:8px;text-align:center;padding:24px;background:#0B1226;}.failed .err{display:grid;}
+.err b{font-size:20px;}
+.line{height:5px;background:#33436F;direction:ltr;}.line i{display:block;height:5px;width:0;background:var(--orange);}
+.info{padding:12px 16px calc(14px + var(--bot));display:flex;align-items:center;gap:10px;touch-action:none;}
+.info .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}.info .sub{color:#D9E0F4;}
+.nx{width:56px;height:56px;border-radius:50%;background:var(--orange);color:var(--navy);display:grid;place-items:center;flex:none;}
+.end{align-items:center;justify-content:flex-end;background:var(--teal);text-align:center;gap:14px;}.end h2{font-size:34px;}.end p{padding:0 24px;font-size:18px;}.end svg.ib{width:260px;height:273px;display:block;}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ibex" viewBox="0 0 120 126"><path d="M22 126c2-22 18-32 38-32s36 10 38 32z" fill="#C98B52"></path><path d="M60 94c20 0 36 10 38 32H76c0-14-6-26-16-32z" fill="#AD7040"></path>
+<g fill="none" stroke-linecap="round"><path d="M50 42C48 14 24 4 10 30M70 42C72 14 96 4 110 30" stroke="#5B3D2E" stroke-width="10"></path><path d="M50 40C48 14 24 4 11 28M70 40C72 14 96 4 109 28" stroke="#9A6E50" stroke-width="7" stroke-dasharray="2 6" stroke-linecap="butt"></path></g>
+<path d="M42 54C30 46 20 50 16 58c8 8 20 8 28 4zM78 54c12-8 22-4 26 4-8 8-20 8-28 4z" fill="#AD7040"></path>
+<path d="M52 90c0 10 4 16 8 20 4-4 8-10 8-20z" fill="#5B3D2E"></path>
+<path d="M60 35c19 0 25 13 21 29-4 17-10 32-21 32S43 81 39 64c-4-16 2-29 21-29z" fill="#D99C62"></path><path d="M60 35c19 0 25 13 21 29-4 17-10 32-21 32 8-14 12-40 0-61z" fill="#C98B52"></path>
+<path d="M60 35c5 6 6 20 0 32-6-12-5-26 0-32z" fill="#FBE6C8"></path><ellipse cx="60" cy="82" rx="14" ry="12.500" fill="#FBE6C8"></ellipse>
+<circle cx="49" cy="60" r="6" fill="#1D2B4F"></circle><circle cx="71" cy="60" r="6" fill="#1D2B4F"></circle><circle cx="51" cy="58" r="2" fill="#fff"></circle><circle cx="73" cy="58" r="2" fill="#fff"></circle>
+<path d="M54 75h12l-6 6z" fill="#5B3D2E"></path><path d="M52 84c4 5 12 5 16 0" fill="none" stroke="#5B3D2E" stroke-width="2.500" stroke-linecap="round"></path>
+<path d="M30 108c18 9 42 9 60 0l4 9c-22 9-46 9-68 0z" fill="#F2803A"></path><path d="M76 113l15 13H77z" fill="#D9651F"></path></symbol></svg>
+<div id="setup">
+  <div class="head"><svg aria-hidden="true"><use href="#ibex"></use></svg><div><h1>تجربة المقاطع</h1><p>أضف رابطًا وفيديو من جوالك، ثم اسحب بينهما.</p></div></div>
+  <form class="card" id="ytForm"><h2>من يوتيوب</h2><div class="row"><input id="url" type="url" dir="ltr" aria-label="رابط يوتيوب أو شورتس" placeholder="رابط شورتس أو يوتيوب" autocomplete="off"><button class="btn">إضافة</button></div></form>
+  <div class="card"><h2>من جوالك</h2><p class="sub">يبقى الفيديو على هذا الجوال ولا يُرفع إلى أي مكان.</p><label class="btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>اختيار فيديو<input id="file" type="file" accept="video/*" multiple></label></div>
+  <div id="msg" role="status"></div>
+  <div id="list" style="display:grid;gap:10px"></div>
+</div>
+<div class="bar" id="bar"><button class="btn main" id="start">شاهد كالطفل</button></div>
+<div id="watch"><div class="wt"><b id="count"></b><button id="close">إنهاء</button></div><div id="feed" tabindex="0" aria-label="المقاطع"></div></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const svg=p=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"></path></svg>';
+const UP='M12 19V5M6 11l6-6 6 6',PLAY='M7 4l13 8-13 8z',FILM='M4 5h16v14H4zM10 9l5 3-5 3z',X='M6 6l12 12M18 6L6 18';
+let clips=[],at=0,slides=[],watching=false;
+// ===== التخزين على الجوال =====
+const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('clips-lab',1);r.onupgradeneeded=()=>r.result.createObjectStore('c',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+const store=async(mode,fn)=>{const d=await open();return new Promise((ok,no)=>{const t=d.transaction('c',mode),q=fn(t.objectStore('c'));t.oncomplete=()=>{d.close();ok(q.result);};t.onerror=t.onabort=()=>{d.close();no(t.error);};});};
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':'';};
+const time=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+async function load(){clips=(await store('readonly',s=>s.getAll())).sort((a,b)=>a.id-b.id);draw();}
+function draw(){
+  $('bar').style.display=clips.length?'':'none';
+  $('list').innerHTML=clips.length?'<h2>القائمة</h2>':'';
+  clips.forEach(c=>{
+    const d=document.createElement('div');d.className='clip '+c.kind;
+    d.innerHTML='<div class="ic">'+svg(FILM)+'</div><div class="grow"><div class="nm">'+esc(c.name)+'</div><div class="sub">'+esc(c.note)+'</div></div><button class="rm" aria-label="حذف">'+svg(X)+'</button>';
+    d.querySelector('.rm').onclick=async()=>{await store('readwrite',s=>s.delete(c.id));load();};
+    $('list').append(d);
+  });
+}
+function ytId(u){
+  try{const x=new URL(/^https?:/.test(u)?u:'https://'+u),h=x.hostname.replace(/^(www|m)\./,'');
+    const id=h==='youtu.be'?x.pathname.slice(1):h==='youtube.com'?(x.searchParams.get('v')||(x.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)||[])[1]):'';
+    return /^[\w-]{11}$/.test(id||'')?{id:id,short:x.pathname.startsWith('/shorts/')}:null;}catch(e){return null;}
+}
+$('ytForm').onsubmit=async e=>{
+  e.preventDefault();
+  const v=ytId($('url').value.trim());
+  if(!v){say('الرابط ليس مقطعًا من يوتيوب أو شورتس',1);return;}
+  say('جاري التحقق من المقطع...');
+  try{
+    const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+v.id));
+    if(!r.ok){say(r.status===401||r.status===403?'صاحب المقطع لا يسمح بعرضه خارج يوتيوب':'المقطع غير متاح',1);return;}
+    const j=await r.json();
+    await store('readwrite',s=>s.put({id:Date.now(),kind:'yt',yt:v.id,name:j.title,note:'يوتيوب، '+j.author_name}));
+    $('url').value='';say('أُضيف المقطع');load();
+  }catch(x){say('لا يوجد اتصال، حاول مرة أخرى',1);}
+};
+const meta=f=>new Promise(ok=>{const v=document.createElement('video'),u=URL.createObjectURL(f),end=r=>{URL.revokeObjectURL(u);ok(r);};v.preload='metadata';v.onloadedmetadata=()=>end({s:v.duration});v.onerror=()=>end(null);setTimeout(()=>end(null),8000);v.src=u;});
+$('file').onchange=async e=>{
+  const fs=[...e.target.files];e.target.value='';let n=0,bad='';
+  for(const f of fs){
+    say('جاري الحفظ على الجوال...');
+    const m=await meta(f);
+    if(!m){bad='لا يستطيع الجوال تشغيل هذا الفيديو: '+f.name;continue;}
+    try{await store('readwrite',s=>s.put({id:Date.now()+n,kind:'file',file:f,name:f.name.replace(/\.\w+$/,''),note:(isFinite(m.s)?time(m.s)+'، ':'')+(f.size/1048576).toFixed(1)+' ميجابايت'}));n++;}
+    catch(x){bad='لا تكفي مساحة الجوال لحفظ الفيديو';}
+  }
+  say(bad||(n?'أُضيف الفيديو':''),!!bad);load();
+};
+// ===== يوتيوب =====
+let api;
+const youtube=()=>api||(api=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{api=null;s.remove();no();};document.head.append(s);}));
+const YTERR={2:'الرابط غير صحيح',5:'تعذّر تشغيل المقطع',100:'المقطع محذوف أو خاص',101:'صاحب المقطع لا يسمح بعرضه هنا',150:'صاحب المقطع لا يسمح بعرضه هنا',153:'لم يتعرّف يوتيوب على التطبيق'};
+function fail(s,t){s.el.classList.add('failed');s.el.querySelector('.err span').textContent=t;}
+// ===== القائمة =====
+function build(){
+  $('feed').innerHTML='';
+  slides=clips.map((c,n)=>{
+    const el=document.createElement('section');el.className='slide';
+    el.innerHTML='<div class="stage"><div class="media"></div>'+(c.kind==='file'?'<button class="tap" aria-label="تشغيل أو إيقاف"><span>'+svg(PLAY)+'</span></button>':'')+'<div class="err"><b>لم يعمل هذا المقطع</b><span></span></div></div><div class="line"><i></i></div><div class="info"><div class="grow"><div class="nm">'+esc(c.name)+'</div><div class="sub">'+(c.kind==='yt'?'من يوتيوب':'من جوالك')+'</div></div><button class="nx" aria-label="المقطع التالي">'+svg(UP)+'</button></div>';
+    const s={c:c,el:el,box:el.querySelector('.media'),line:el.querySelector('.line i')};
+    el.querySelector('.nx').onclick=()=>go(n+1);
+    swipe(el.querySelector('.info'),n);
+    const tap=el.querySelector('.tap');
+    if(tap) tap.onclick=()=>{const v=s.v;if(!v) return;if(v.paused) v.play();else v.pause();};
+    $('feed').append(el);return s;
+  });
+  const end=document.createElement('section');end.className='slide end';
+  end.innerHTML='<h2>خلصت مقاطع اليوم!</h2><p>نلتقي غدًا بمقاطع جديدة.</p><button class="btn main">شاهدها من جديد</button><svg class="ib" aria-hidden="true"><use href="#ibex"></use></svg>';
+  end.querySelector('button').onclick=()=>go(0);
+  $('feed').append(end);
+}
+// الشريط أسفل الفيديو يقبل السحب دائمًا، حتى إن استأثر مشغّل يوتيوب باللمس
+function swipe(el,n){let y=null;el.onpointerdown=e=>{y=e.clientY;el.setPointerCapture&&!e.target.closest('button')&&el.setPointerCapture(e.pointerId);};el.onpointerup=e=>{if(y===null) return;const d=y-e.clientY;y=null;if(Math.abs(d)>40) go(n+(d>0?1:-1));};el.onpointercancel=()=>y=null;}
+function go(n){$('feed').scrollTo({top:Math.max(0,Math.min(slides.length,n))*$('feed').clientHeight,behavior:'smooth'});}
+function mount(s){
+  if(s.on) return;s.on=true;
+  if(s.c.kind==='file'){
+    const v=s.v=document.createElement('video');v.playsInline=true;v.preload='auto';s.url=v.src=URL.createObjectURL(s.c.file);
+    v.onplay=()=>s.el.classList.remove('paused');v.onpause=()=>{if(!v.ended) s.el.classList.add('paused');};
+    v.onended=()=>{if(slides[at]===s) go(at+1);};v.onerror=()=>fail(s,'صيغة الفيديو غير مدعومة');
+    s.box.append(v);
+  }else youtube().then(()=>{
+    if(!s.on) return;
+    const d=document.createElement('div');s.box.append(d);
+    const p=new YT.Player(d,{videoId:s.c.yt,width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,fs:0,origin:location.origin,widget_referrer:location.origin},events:{
+      onReady:()=>{s.p=p;if(slides[at]===s&&watching) p.playVideo();},
+      onStateChange:e=>{if(e.data===0&&slides[at]===s) go(at+1);},
+      onError:e=>fail(s,(YTERR[e.data]||'خطأ من يوتيوب')+' ('+e.data+')')}});
+    s.raw=p;
+  }).catch(()=>fail(s,'لا يوجد اتصال بيوتيوب'));
+}
+function unmount(s){
+  if(!s.on) return;s.on=false;
+  if(s.v){s.v.onpause=s.v.onerror=null;s.v.pause();s.v.removeAttribute('src');s.v.load();URL.revokeObjectURL(s.url);s.v=null;}
+  if(s.raw){try{s.raw.destroy();}catch(e){}s.raw=s.p=null;}
+  s.box.innerHTML='';s.el.classList.remove('paused','failed');s.line.style.width=0;
+}
+function play(s){if(s.v){if(s.v.ended) s.v.currentTime=0;s.v.play().catch(()=>s.el.classList.add('paused'));}else if(s.p) s.p.playVideo();}
+function pause(s){if(s.v) s.v.pause();else if(s.p) s.p.pauseVideo();}
+// المقطع الحالي يعمل، والتالي يجهز، وما عداهما يُفرَّغ من الذاكرة
+function show(n){
+  at=n;
+  slides.forEach((s,k)=>{if(k===n||k===n+1) mount(s);else unmount(s);if(k!==n) pause(s);});
+  if(slides[n]&&watching) play(slides[n]);
+  $('count').textContent=n<slides.length?'مقاطعي  '+(n+1)+' من '+slides.length:'مقاطعي';
+}
+let wait;
+$('feed').onscroll=()=>{clearTimeout(wait);wait=setTimeout(()=>{const n=Math.round($('feed').scrollTop/$('feed').clientHeight);if(n!==at) show(n);},90);};
+addEventListener('resize',()=>{if(watching) $('feed').scrollTop=at*$('feed').clientHeight;});
+setInterval(()=>{const s=slides[at];if(!watching||!s) return;const t=s.v?s.v.currentTime/s.v.duration:s.p&&s.p.getDuration?s.p.getCurrentTime()/s.p.getDuration():0;s.line.style.width=(isFinite(t)?t*100:0)+'%';},250);
+document.addEventListener('visibilitychange',()=>{if(watching&&slides[at]) document.hidden?pause(slides[at]):play(slides[at]);});
+$('start').onclick=()=>{watching=true;$('watch').classList.add('on');build();$('feed').scrollTop=0;show(0);};
+function stop(){watching=false;slides.forEach(unmount);$('watch').classList.remove('on');}
+$('close').onclick=stop;
+if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App) Capacitor.Plugins.App.addListener('backButton',()=>{if(watching) stop();else Capacitor.Plugins.App.exitApp();});
+load();
+</script>
+</body>
+</html>
