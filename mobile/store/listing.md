@@ -14,13 +14,16 @@
 • شاشة بسيطة بمهام اليوم وزر «أنجزتها!»
 • نقاط ومستويات واحتفال عند كل إنجاز
 • سوق مكافآت يصرفون فيه رصيدهم
+• واحة وعّول: قصص ومغامرات قصيرة يختار الطفل طريقها، ويكسب بها نقاطًا
 
 للوالدين
 • لا تُحتسب مهمة إلا بعد اعتمادك
+• تقرير لكل أسبوع يبيّن ما أنجزه كل طفل، وسجل لأبطال الأسابيع
 • مكافآت تختارها أنت وتحدد سعرها
 • مهام ثابتة ويومية ومهام فريق لكل الإخوة
 • رمز خاص يمنع الأطفال من تعديل النقاط
 • تسليم الجوال للطفل والعودة برمزك
+• يعمل دون إنترنت، ويرسل ما سُجّل حين يعود الاتصال
 
 خصوصية عائلتك
 • بلا إعلانات وبلا تتبع
@@ -40,12 +43,15 @@ For kids
 • A simple screen with today's tasks and an "I did it!" button
 • Points, levels and a celebration for every achievement
 • A reward store to spend their balance
+• The Oasis: short stories and adventures where the child picks the path and earns points
 
 For parents
 • Nothing counts until you approve it
+• A weekly report for each child and a hall of past heroes
 • Rewards you choose, at prices you set
 • Fixed, daily and team tasks
 • A private PIN keeps points safe
+• Works offline and sends everything once you are back online
 
 Your family's privacy
 • No ads and no tracking
@@ -70,12 +76,24 @@ Your family's privacy
 
 ## أمان البيانات
 - تُجمع بيانات: نعم. مشفّرة أثناء النقل: نعم. يمكن طلب حذفها: نعم.
-- تُشارك مع أطراف أخرى: لا. Supabase مزوّد خدمة يعالجها نيابة عنا.
+- تُشارك مع أطراف أخرى: لا. Supabase، وFirebase للتنبيهات، مزوّدا خدمة يعالجانها نيابة عنا.
 - **الاسم** (العائلة، والطفل أو لقبه): مطلوب، لوظائف التطبيق وإدارة الحساب.
 - **معلومات شخصية أخرى** (العمر): اختياري، لوظائف التطبيق.
 - **الصور** (صورة الطفل): اختياري، لوظائف التطبيق.
 - **محتوى آخر من إنشاء المستخدم** (المهام والأهداف والمكافآت): مطلوب، لوظائف التطبيق.
-- الموقع وجهات الاتصال والمعرّفات والتحليلات: لا تُجمع.
+- **تفاعلات داخل التطبيق** (ما أنهاه الطفل من القصص والألعاب، ونتائج الأسابيع): مطلوب، لوظائف التطبيق.
+- **معرّفات الجهاز أو غيرها** (عنوان التنبيهات من Firebase): اختياري، لوظائف التطبيق، ولا يُنشأ إلا بعد تفعيل التنبيهات. يُذكر فقط في نسخة بُنيت بملف `google-services.json`.
+- الموقع وجهات الاتصال ومعرّف الإعلانات والتحليلات: لا تُجمع.
+
+# لقطات الشاشة (1080×2160)
+1-caravan، 2-child، 3-oasis، 4-rewards، 5-approve، 6-report. العائلة فيها وهمية.
+
+# تنبيهات أندرويد (تحتاج مشروع Firebase مجانيًا)
+1. في Firebase: مشروع جديد **دون Google Analytics**، ثم إضافة تطبيق أندرويد بالمعرّف `io.github.teacherplan.batal`.
+2. وضع `google-services.json` في `mobile/android/app/` (لا يُرفع إلى المستودع).
+3. ملف حساب الخدمة سرّي: يُحفظ محتواه في Supabase، في أسرار Edge Functions، باسم `FCM_SERVICE_ACCOUNT`. لا يوضع في المستودع ولا يُرسل في محادثة.
+4. تشغيل `supabase/update-7-android.sql`، وإعادة نشر الدالة `push`.
+بدون هذه الخطوات يعمل التطبيق كاملًا، ويظهر مكان التنبيهات أنها غير متاحة.
 
 # بناء نسخة جديدة
 1. ارفع `versionCode` في `android/app/build.gradle`.

@@ -1823,8 +1823,23 @@ function showReport(n){
 // يحفظ الجهاز لمن فُعّلت فيه: الوالد، أو طفل بعينه
 function pushList(){try{return JSON.parse(localStorage.getItem('batal_push'))||[];}catch(e){return [];}}
 function pushWho(){return session.role==='child'?session.childId:'parent';}
-function pushReady(){return !NATIVE&&!!(db.push&&db.push.key)&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
-function pushOnFor(){return pushReady()&&Notification.permission==='granted'&&pushList().includes(pushWho());}
+// في تطبيق المتجر تصل التنبيهات عبر Firebase، ولا تظهر إلا في نسخة بُنيت بملف google-services.json
+const PN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;
+let nativePerm='prompt';
+function pushReady(){return !!(db.push&&db.push.key)&&(NATIVE?!!(PN&&BATAL.fcm):'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window);}
+function pushOnFor(){return pushReady()&&(NATIVE?nativePerm:Notification.permission)==='granted'&&pushList().includes(pushWho());}
+async function askPush(){return NATIVE?nativePerm=(await PN.requestPermissions()).receive:Notification.requestPermission();}
+function nativeSub(){
+  return new Promise(async(done,fail)=>{
+    const hs=[],end=(f,v)=>{clearTimeout(t);hs.forEach(h=>h.remove());f(v);},t=setTimeout(()=>end(fail,new Error('timeout')),20000);
+    try{
+      hs.push(await PN.addListener('registration',r=>end(done,{endpoint:'fcm:'+r.value,toJSON(){return {endpoint:this.endpoint,keys:{p256dh:null,auth:null}};}})));
+      hs.push(await PN.addListener('registrationError',x=>end(fail,x)));
+      await PN.createChannel({id:'batal',name:'تنبيهات البطل الأسبوعي',importance:4});
+      await PN.register();
+    }catch(x){end(fail,x);}
+  });
+}
 function renderPushSetting(){
   const on=pushReady(),server=!!(db.push&&db.push.key),h=document.getElementById('remindHour'),note=document.getElementById('pushNote');
   document.getElementById('pushRow').style.display=on?'':'none';
@@ -1836,6 +1851,7 @@ function renderPushSetting(){
   if(db.push&&document.activeElement!==h) h.value=db.push.remind==null?'':db.push.remind;
 }
 async function pushSub(){
+  if(NATIVE) return nativeSub();
   const reg=await navigator.serviceWorker.ready,key=Uint8Array.from(atob(db.push.key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
   const make=()=>reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
   try{return await make();}
@@ -1846,11 +1862,11 @@ async function togglePush(box){
   const who=pushWho(),list=pushList().filter(x=>x!==who);box.disabled=true;
   try{
     if(box.checked){
-      if(await Notification.requestPermission()!=='granted'){toast('التنبيهات ممنوعة. اسمح بها من إعدادات الجهاز أو المتصفح');box.checked=false;return;}
+      if(await askPush()!=='granted'){toast('التنبيهات ممنوعة. اسمح بها من إعدادات الجهاز أو المتصفح');box.checked=false;return;}
       if(!await sendSub(await pushSub())){box.checked=false;return;}
       localStorage.setItem('batal_push',JSON.stringify([...list,who]));toast('فُعّلت التنبيهات على هذا الجهاز');
     }else{
-      const s=await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+      const s=NATIVE?await nativeSub():await (await navigator.serviceWorker.ready).pushManager.getSubscription();
       if(s&&!await mutate('push_off',{p_endpoint:s.endpoint})){box.checked=true;return;}
       localStorage.setItem('batal_push',JSON.stringify(list));
     }
@@ -1858,7 +1874,10 @@ async function togglePush(box){
   finally{box.disabled=false;renderAll();}
 }
 // قد يغيّر المتصفح عنوان الجهاز، فنعيد إرساله مرة عند كل فتح
-async function syncPush(){if(session&&(session.role!=='child'||session.childId)&&pushOnFor()) try{await sendSub(await pushSub());}catch(e){}}
+async function syncPush(){
+  if(NATIVE&&pushReady()) try{nativePerm=(await PN.checkPermissions()).receive;renderAll();}catch(e){}
+  if(session&&(session.role!=='child'||session.childId)&&pushOnFor()) try{await sendSub(await pushSub());}catch(e){}
+}
 
 // ===== التثبيت على الجوال =====
 let installEvent=null;
@@ -1885,7 +1904,7 @@ function goBack(){
 if(NATIVE){
   document.getElementById('installBtn').style.display='none';
   const app=Capacitor.Plugins.App;
-  if(app) app.addListener('backButton',()=>{if(!goBack()) app.exitApp();});
+  if(app){app.addListener('backButton',()=>{if(!goBack()) app.exitApp();});app.addListener('resume',()=>refresh());}
 }
 if(!NATIVE&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{});
 
