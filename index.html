@@ -246,6 +246,8 @@ details.panel>.form{padding-top:10px;}
 .fact small{display:block;font-size:14px;font-weight:500;color:var(--muted);}
 .champ{display:flex;align-items:center;gap:12px;background:var(--navy);color:var(--white);border-radius:24px;padding:14px 16px;}
 .champ .sub{color:#D5DBEC;}
+#netBar{display:none;position:fixed;z-index:590;inset-inline:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));max-width:448px;margin:0 auto;background:var(--orange-soft);color:var(--orange-ink);border-radius:14px;padding:8px 14px;font-size:14px;font-weight:700;text-align:center;pointer-events:none;}
+#netBar.show{display:block;}
 .two{display:grid;grid-template-columns:2fr 1fr;gap:8px;}
 .toast{position:fixed;z-index:1200;bottom:calc(96px + env(safe-area-inset-bottom,0px));inset-inline:16px;max-width:448px;margin:0 auto;background:var(--navy);color:var(--white);border-radius:16px;padding:12px 16px;font-weight:700;text-align:center;display:none;}
 .toast.show{display:block;}
@@ -528,6 +530,7 @@ window.addEventListener('unhandledrejection',function(e){
   </form>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div id="netBar" role="status"></div>
 
 <!-- CHILD SETUP OVERLAY -->
 <div class="full" id="childSetupOverlay" style="display:none">
@@ -659,6 +662,10 @@ window.addEventListener('unhandledrejection',function(e){
     <h2 class="sec">الأسبوع</h2>
     <label class="sw"><input type="checkbox" id="autoWeek" onchange="setAutoWeek(this.checked)"><span class="grow"><span class="nm">أسبوع جديد كل يوم أحد</span><div class="sub">يُعلَن البطل تلقائيًا، وتبدأ نقاط الأسبوع من الصفر. رصيد المكافآت لا يتغير.</div></span></label>
     <button class="btn btn-main" id="manualWeek" onclick="resetWeek()">إعلان البطل وبدء أسبوع جديد</button>
+    <h2 class="sec">التنبيهات</h2>
+    <label class="sw" id="pushRow"><input type="checkbox" id="pushParent" onchange="togglePush(this)"><span class="grow"><span class="nm">نبّهني على هذا الجهاز</span><div class="sub">حين ينجز طفلك مهمة أو يطلب مكافأة</div></span></label>
+    <div class="sub" id="pushNote" style="display:none"></div>
+    <label class="sw" id="remindRow"><span class="grow"><span class="nm">تذكير يومي بالمهام الباقية</span><div class="sub">يصل إلى جهاز الطفل، أو إلى جهازك إن لم يكن له جهاز</div></span><select class="fi" id="remindHour" style="width:auto" aria-label="ساعة التذكير" onchange="mutate('set_remind',{p_hour:this.value?+this.value:null})"></select></label>
     <h2 class="sec">الحساب</h2>
     <button class="btn btn-soft" id="installBtn" onclick="installApp()"><svg class="i" aria-hidden="true"><use href="#i-phone"></use></svg>تثبيت التطبيق على الجوال</button>
     <button class="btn btn-soft" onclick="newRecovery()"><svg class="i" aria-hidden="true"><use href="#i-lock"></use></svg>رمز استعادة جديد</button>
@@ -689,6 +696,8 @@ window.addEventListener('unhandledrejection',function(e){
 
     function req(method, path, body) {
       var opts = { method: method, headers: H };
+      // شبكة ضعيفة لا تجيب تُعامل كانقطاع
+      if (global.AbortController) { var ac = new AbortController(); opts.signal = ac.signal; setTimeout(function(){ ac.abort(); }, 20000); }
       if (body !== undefined) opts.body = JSON.stringify(body);
       return fetch(url + path, opts).then(function(r) {
         return r.text().then(function(text) {
@@ -948,10 +957,10 @@ function logout(){
   else clearSession();
 }
 function clearSession(){
-  localStorage.removeItem('batal_session');
+  ['batal_session','batal_state','batal_outbox','batal_push'].forEach(k=>localStorage.removeItem(k));
   location.reload();
 }
-function confirmLogout(){if(confirm('تسجيل الخروج؟')) logout();}
+function confirmLogout(){if(confirm(outbox.length?'لم يُرسل بعض ما سجّلته بعد، وسيضيع بالخروج. تسجيل الخروج؟':'تسجيل الخروج؟')) logout();}
 
 // ===== INIT =====
 var selAvatarIdxSetup = 0;
@@ -1070,14 +1079,15 @@ function route(){
 }
 async function openSession(){
   showLoading('جاري تحميل بيانات العائلة...');
-  const r=await call('get_state',{p_token:session.token});
+  const r=await flush()?await call('get_state',{p_token:session.token}):{offline:true};
   hideLoading();
+  if(r.offline&&loadCached()){route();netBar();return;}
   if(r.error){
     if(r.code==='SESSION'){clearSession();return;}
     document.getElementById('loginErr').textContent=r.error;document.getElementById('regErr').textContent=r.error;
     toast(r.error);return;
   }
-  applyState(r.data);route();
+  applyState(r.data);route();syncPush();
 }
 
 function showChildSetup(){
@@ -1096,9 +1106,11 @@ async function call(fn,args){
   if(!SUPA_URL) return {error:'لم تُربط قاعدة البيانات بعد'};
   const r=await sb.rpc(fn,args);
   if(r.error){
-    const code=r.error.message;
-    return {code:code,error:ERRORS[code]||(navigator.onLine===false||/fetch|network|load failed/i.test(code)?'لا يوجد اتصال، حاول مرة أخرى':'تعذّر الحفظ، حاول مرة أخرى')};
+    const code=r.error.message,off=!ERRORS[code]&&(navigator.onLine===false||/fetch|network|load failed|abort|timed out/i.test(code));
+    if(off!==offline){offline=off;netBar();}
+    return {code:code,offline:off,error:ERRORS[code]||(off?'لا يوجد اتصال، حاول مرة أخرى':'تعذّر الحفظ، حاول مرة أخرى')};
   }
+  if(offline){offline=false;netBar();}
   if(r.data&&r.data.error) return {error:r.data.error};
   return {data:r.data};
 }
@@ -1107,9 +1119,16 @@ let waiting=0,chain=Promise.resolve(),lastState='';
 function mutate(fn,args){
   waiting++;
   const run=chain.then(async()=>{
-    const r=await call(fn,Object.assign({p_token:session.token},args));
+    // ما سُجّل دون اتصال يُرسل أولًا، حفاظًا على الترتيب
+    const r=await flush()?await call(fn,Object.assign({p_token:session.token},args)):{offline:true,error:'لا يوجد اتصال، حاول مرة أخرى'};
     waiting--;
     if(r.code==='SESSION'){clearSession();return false;}
+    if(r.offline){
+      if(QUEUED[fn]){outbox.push({fn:fn,args:args});saveOutbox();if(!waiting){loadCached();renderAll();}return true;}
+      toast(r.error);
+      if(!waiting&&loadCached()) renderAll();
+      return false;
+    }
     if(r.error) toast(r.error);
     if(!waiting){
       if(r.error){lastState='';await refresh();}
@@ -1120,8 +1139,56 @@ function mutate(fn,args){
   chain=run.catch(()=>{});
   return run;
 }
+
+// ===== العمل دون اتصال =====
+// تُحفظ على الجهاز آخر حالة، وما سُجّل بعدها. لا يدخل الطابور إلا ما لا يضر تكراره
+const QUEUED={claim_task:1,set_mark:1,finish_content:1};
+let outbox=[];
+try{outbox=JSON.parse(localStorage.getItem('batal_outbox'))||[];}catch(e){}
+function saveOutbox(){try{localStorage.setItem('batal_outbox',JSON.stringify(outbox));}catch(e){}netBar();}
+let offline=false;
+function netBar(){
+  const b=document.getElementById('netBar');
+  b.classList.toggle('show',!!session&&!!db.today&&(offline||outbox.length>0));
+  b.textContent=outbox.length?'لا يوجد اتصال. حفظنا ما سجّلته وسنرسله تلقائيًا':'لا يوجد اتصال. تعرض الشاشة آخر ما وصل';
+}
+let flushing=null;
+function flush(){return outbox.length?flushing=flushing||send().finally(()=>{flushing=null;}):Promise.resolve(true);}
+async function send(){
+  let bad='';
+  while(outbox.length){
+    const x=outbox[0],r=await call(x.fn,Object.assign({p_token:session.token},x.args));
+    if(r.offline) return false;
+    if(r.code==='SESSION'){clearSession();return false;}
+    outbox.shift();saveOutbox();
+    if(r.error) bad=r.error;
+  }
+  toast(bad?'لم يُقبل بعض ما سجّلته دون اتصال: '+bad:'عاد الاتصال، وأرسلنا ما سجّلته');
+  return true;
+}
+function muscatToday(){return new Date(Date.now()+4*36e5).toISOString().slice(0,10);}
+// آخر حالة محفوظة، وفوقها ما ينتظر الإرسال
+function loadCached(){
+  let d;try{d=JSON.parse(localStorage.getItem('batal_state'));}catch(e){}
+  if(!d||!d.family) return false;
+  d.today=muscatToday();
+  applyState(d,true);
+  outbox.forEach(x=>{
+    const a=x.args,me=session.childId;
+    if(x.fn==='finish_content'){if(!db.oasis.some(o=>o.c===me&&o.i===a.p_content)) db.oasis.push({c:me,i:a.p_content,d:db.today});return;}
+    const cid=x.fn==='claim_task'?me:a.p_child,k=pKey(cid,a.p_item,a.p_day),st=x.fn==='claim_task'?(a.p_on?'claimed':null):a.p_status;
+    const pen=db.defaultPenalties.find(t=>t.id===a.p_item),item=pen||[...db.defaultTasks,...db.customTasks,...db.teamTasks].find(t=>t.id===a.p_item);if(!item) return;
+    const was=pen?!!db.penaltyLogs[k]:db.progress[k]==='done',is=st==='done';
+    if(was!==is) adjustPtsLocal(cid,(pen?-1:1)*(is?1:-1)*item.points);
+    if(pen){if(is) db.penaltyLogs[k]=true;else delete db.penaltyLogs[k];return;}
+    if(st) db.progress[k]=st;else delete db.progress[k];
+    if(item.kind==='team'){if(is) db.teamProgress[k]=true;else delete db.teamProgress[k];}
+    db.claims=db.claims.filter(c=>!(c.child===cid&&c.item.id===a.p_item&&c.day===a.p_day));
+  });
+  return true;
+}
 async function refresh(){
-  if(!session||!session.token||waiting) return;
+  if(!session||!session.token||waiting||!await flush()||waiting) return;
   const r=await call('get_state',{p_token:session.token});
   if(r.code==='SESSION'){clearSession();return;}
   if(r.error||waiting||JSON.stringify(r.data)===lastState) return;
@@ -1129,14 +1196,15 @@ async function refresh(){
   applyState(r.data);
   if(role!==session.role||child!==session.childId) route(); else renderAll();
 }
-function applyState(d){
-  const before=session.role==='child'&&session.childId?db.progress:null;
-  lastState=JSON.stringify(d);
+function applyState(d,cached){
+  const before=!cached&&session.role==='child'&&session.childId?db.progress:null;
+  lastState=cached?'':JSON.stringify(d);
+  if(!cached) try{localStorage.setItem('batal_state',lastState);}catch(e){}
   session={token:session.token,familyName:d.family.name,role:d.role==='parent'?'adult':'child',childId:d.child_id};
   localStorage.setItem('batal_session',JSON.stringify({token:session.token}));
   const kind=k=>d.items.filter(i=>i.kind===k);
   db={today:d.today,children:d.children,defaultTasks:kind('default'),customTasks:kind('custom'),defaultPenalties:kind('penalty'),teamTasks:kind('team'),rewards:kind('reward'),
-    bonusLogs:d.logs,requests:d.requests,oasis:d.oasis||[],week:d.week||null,claims:[],progress:{},penaltyLogs:{},teamProgress:{}};
+    bonusLogs:d.logs,requests:d.requests,oasis:d.oasis||[],week:d.week||null,push:d.push||null,claims:[],progress:{},penaltyLogs:{},teamProgress:{}};
   const items={};d.items.forEach(i=>items[i.id]=i);
   d.marks.forEach(m=>{
     const i=items[m.i],k=pKey(m.c,m.i,m.d);if(!i) return;
@@ -1199,7 +1267,7 @@ function renderAll(){
   if(!db.children.find(c=>c.id===selectedChild)) selectedChild=db.children[0]?db.children[0].id:null;
   renderApprovals();renderLeaderboard();renderOasisLog();renderChildChips();updateGoalSection();renderTaskList();
   renderPenaltyList();renderChildrenList();renderDefaultTasks();
-  renderDefaultPenalties();renderRewards();renderTeamTasks();renderWeekSetting();
+  renderDefaultPenalties();renderRewards();renderTeamTasks();renderWeekSetting();renderPushSetting();
 }
 
 // ===== طلبات تنتظر الوالد =====
@@ -1520,14 +1588,15 @@ function renderChildView(){
   if(logs.length||pens.length) html+='<h2 class="sec">سجل اليوم</h2>'
     +logs.map(l=>l.type==='grant'?row('done',ico('gift'),l.reason,'مكافأة '+ptsText(l.points)):row('failed',ico('minus'),l.reason,'خصم '+ptsText(l.points))).join('')
     +pens.map(p=>row('failed',emojiIcon(p.icon),p.name,'خصم '+ptsText(p.points))).join('');
+  if(pushReady()) html+='<label class="sw"><input type="checkbox" onchange="togglePush(this)"'+(pushOnFor()?' checked':'')+'><span class="grow"><span class="nm">ذكّرني بمهامي</span><div class="sub">ونبّهني حين يعتمدها الوالد</div></span></label>';
   const body=document.getElementById('cvBody');
   body.innerHTML=html;
   body.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{
     const on=b.dataset.on==='1',k=pKey(cid,b.dataset.claim,todayDate);
-    if(on){db.progress[k]='claimed';if(window.playPop) window.playPop();toast('أحسنت! أرسلناها إلى الوالد');}
+    if(on){db.progress[k]='claimed';if(window.playPop) window.playPop();toast(offline?'أحسنت! سنرسلها إلى الوالد حين يعود الاتصال':'أحسنت! أرسلناها إلى الوالد');}
     else delete db.progress[k];
     renderChildView();
-    mutate('claim_task',{p_item:b.dataset.claim,p_on:on});
+    mutate('claim_task',{p_item:b.dataset.claim,p_on:on,p_day:todayDate});
   });
 }
 // ===== واحة وعّول: قصص وألعاب في إطار مستقل، ونقاطها من القاعدة =====
@@ -1603,7 +1672,7 @@ function openPin(){
 async function submitPin(){
   const i=document.getElementById('pinInput'),err=document.getElementById('pinErr');
   if(!/^[0-9]{4}$/.test(i.value)){err.textContent='الرمز 4 أرقام';return;}
-  const r=await call('enter_parent',{p_token:session.token,p_pin:i.value});
+  const r=await flush()?await call('enter_parent',{p_token:session.token,p_pin:i.value}):{error:'لا يوجد اتصال، حاول مرة أخرى'};
   i.value='';
   if(r.error){err.textContent=r.error;return;}
   document.getElementById('pinModal').classList.remove('show');
@@ -1749,6 +1818,47 @@ function showReport(n){
   const past=report.slice(1).map((x,i)=>({x:x,i:i+1,b:champions(x.kids.map(k=>({c:k.c,p:k.points})))})).filter(o=>o.b.length);
   document.getElementById('hallOfFame').innerHTML=past.length?'<h2 class="sec">أبطال الأسابيع السابقة</h2>'+past.map(o=>'<button class="rank" style="background:var(--white)" onclick="showReport('+o.i+');scrollTo(0,0)"><span class="av">'+getAvatarHtml(o.b[0])+'</span><span class="grow"><span class="nm">'+esc(names(o.b))+'</span><div class="sub">من '+shortDay(o.x.from)+' إلى '+shortDay(o.x.to)+'</div></span><span class="num">'+Math.max(...o.x.kids.map(k=>k.points))+'</span></button>').join(''):'';
 }
+
+// ===== التنبيهات =====
+// يحفظ الجهاز لمن فُعّلت فيه: الوالد، أو طفل بعينه
+function pushList(){try{return JSON.parse(localStorage.getItem('batal_push'))||[];}catch(e){return [];}}
+function pushWho(){return session.role==='child'?session.childId:'parent';}
+function pushReady(){return !NATIVE&&!!(db.push&&db.push.key)&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;}
+function pushOnFor(){return pushReady()&&Notification.permission==='granted'&&pushList().includes(pushWho());}
+function renderPushSetting(){
+  const on=pushReady(),server=!!(db.push&&db.push.key),h=document.getElementById('remindHour'),note=document.getElementById('pushNote');
+  document.getElementById('pushRow').style.display=on?'':'none';
+  document.getElementById('pushParent').checked=pushOnFor();
+  document.getElementById('remindRow').style.display=server?'':'none';
+  note.style.display=on?'none':'';
+  note.textContent=server&&!NATIVE&&/iphone|ipad|ipod/i.test(navigator.userAgent)?'على الآيفون: أضف التطبيق إلى الشاشة الرئيسية وافتحه منها، ثم فعّل التنبيهات من هنا.':'التنبيهات غير متاحة على هذا الجهاز حاليًا.';
+  if(!h.options.length) h.innerHTML='<option value="">بلا تذكير</option>'+Array.from({length:14},(_,i)=>i+8).map(x=>'<option value="'+x+'">'+(x>12?x-12:x)+(x<12?' صباحًا':x===12?' ظهرًا':' مساءً')+'</option>').join('');
+  if(db.push&&document.activeElement!==h) h.value=db.push.remind==null?'':db.push.remind;
+}
+async function pushSub(){
+  const reg=await navigator.serviceWorker.ready,key=Uint8Array.from(atob(db.push.key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const make=()=>reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  try{return await make();}
+  catch(e){const old=await reg.pushManager.getSubscription();if(!old) throw e;await old.unsubscribe();return make();}
+}
+function sendSub(s){const k=s.toJSON();return mutate('push_on',{p_endpoint:k.endpoint,p_p256dh:k.keys.p256dh,p_auth:k.keys.auth});}
+async function togglePush(box){
+  const who=pushWho(),list=pushList().filter(x=>x!==who);box.disabled=true;
+  try{
+    if(box.checked){
+      if(await Notification.requestPermission()!=='granted'){toast('التنبيهات ممنوعة. اسمح بها من إعدادات الجهاز أو المتصفح');box.checked=false;return;}
+      if(!await sendSub(await pushSub())){box.checked=false;return;}
+      localStorage.setItem('batal_push',JSON.stringify([...list,who]));toast('فُعّلت التنبيهات على هذا الجهاز');
+    }else{
+      const s=await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+      if(s&&!await mutate('push_off',{p_endpoint:s.endpoint})){box.checked=true;return;}
+      localStorage.setItem('batal_push',JSON.stringify(list));
+    }
+  }catch(e){box.checked=!box.checked;toast('تعذّر تفعيل التنبيهات على هذا الجهاز');}
+  finally{box.disabled=false;renderAll();}
+}
+// قد يغيّر المتصفح عنوان الجهاز، فنعيد إرساله مرة عند كل فتح
+async function syncPush(){if(session&&(session.role!=='child'||session.childId)&&pushOnFor()) try{await sendSub(await pushSub());}catch(e){}}
 
 // ===== التثبيت على الجوال =====
 let installEvent=null;
