@@ -1,6 +1,6 @@
 # بيانات متجر Google Play
 
-المعرّف الدائم للتطبيق: `io.github.teacherplan.batal` (لا يمكن تغييره بعد أول رفع)
+المعرّف الدائم للتطبيق: `com.albatal` (لا يمكن تغييره بعد أول رفع)
 
 ## العربية (الافتراضية)
 **الاسم:** البطل الأسبوعي: مهام العائلة
@@ -89,7 +89,7 @@ Your family's privacy
 1-caravan، 2-child، 3-oasis، 4-rewards، 5-approve، 6-report. العائلة فيها وهمية.
 
 # تنبيهات أندرويد (تحتاج مشروع Firebase مجانيًا)
-1. في Firebase: مشروع جديد **دون Google Analytics**، ثم إضافة تطبيق أندرويد بالمعرّف `io.github.teacherplan.batal`.
+1. في Firebase: مشروع جديد **دون Google Analytics**، ثم إضافة تطبيق أندرويد بالمعرّف `com.albatal`.
 2. وضع `google-services.json` في `mobile/android/app/` (لا يُرفع إلى المستودع).
 3. ملف حساب الخدمة سرّي: يُحفظ محتواه في Supabase، في أسرار Edge Functions، باسم `FCM_SERVICE_ACCOUNT`. لا يوضع في المستودع ولا يُرسل في محادثة.
 4. تشغيل `supabase/update-7-android.sql`، وإعادة نشر الدالة `push`.

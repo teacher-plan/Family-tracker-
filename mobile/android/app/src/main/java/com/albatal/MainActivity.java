@@ -1,4 +1,4 @@
-package io.github.teacherplan.batal;
+package com.albatal;
 
 import com.getcapacitor.BridgeActivity;
 
