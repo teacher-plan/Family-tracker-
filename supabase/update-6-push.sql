@@ -109,7 +109,7 @@ $$ select case when n=1 then 'مهمة واحدة' when n=2 then 'مهمتان' 
 create or replace function public.push_take() returns jsonb language plpgsql security definer set search_path='' as $$
 declare r jsonb;
 begin
-  with q as (delete from batal.push_queue returning *),
+  with q as (delete from batal.push_queue where true returning *), -- الشرط لازم: Supabase يرفض الحذف بلا where
   m as (
     select q.*,c.name,(select count(*)::int from batal.marks k where k.child_id=q.child_id and k.status='claimed' and k.day>batal.today()-8) open
     from q join batal.children c on c.id=q.child_id where q.created_at>now()-interval '3 hours'),
